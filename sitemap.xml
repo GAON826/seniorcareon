@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  시니어케어온 사이트맵 (단일 정적 페이지)
+  · 페이지가 늘어나면 <url> 항목을 추가하세요.
+  · 배포 도메인이 바뀌면 loc 값을 실제 주소로 교체하세요.
+  · #앵커 주소는 검색엔진이 별도 페이지로 색인하지 않으므로 사이트맵에 넣지 않습니다.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://gaon826.github.io/seniorcareon/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
