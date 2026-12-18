@@ -1,7 +1,7 @@
 # 시니어케어온 (SeniorCareOn) — 다중 페이지 포털
 
 요양·돌봄·재활 인력 **채용**과 **센터 개설·양도양수**를 한 곳에서 연결하는 정적 포털 사이트입니다.
-상단 메뉴(홈 · 채용관 · 알바전용관 · 양도양수·매물 · 개설·제휴 · 교육원)를 누르면 각 화면이 **독립 페이지**로 열립니다.
+상단 메뉴(채용관 · 알바전용관 · 양도양수·매물 · 개설 체크리스트 · 교육원 · 용품관)를 누르면 각 화면이 **독립 페이지**로 열립니다.
 서버·DB 없이 HTML + CSS + JS 파일만으로 동작하며, GitHub Pages에 그대로 배포됩니다(웹폰트만 jsDelivr CDN 사용).
 
 - 배포 주소: **https://gaon826.github.io/seniorcareon/**
@@ -23,11 +23,12 @@ seniorcareon/
 ├── transfer.html     # 양도양수·매물 — 유형 탭 + 지역/조건 검색 + 매물 6건
 ├── checklist.html    # 개설 체크리스트(주야간보호 16 / 방문요양 14) + 운영 파트너·위탁급식 제휴 + FAQ 8문항
 ├── education.html    # 교육원 찾기 — 4개 직무 분야 교육기관 12곳 + 분야·지역·동네/역 검색
+├── supplies.html     # 용품관 — 어르신 돌봄 위생·안전용품 8종 + 쿠팡 파트너스 링크 + 카테고리·검색 + B2B 문의
 ├── styles.css        # 공통 스타일 (이전 index.html 인라인 CSS + 포털 확장)
 ├── app.js            # 공통 데이터(사이트 정보·직종·지역·유형) + 공통 스크립트(내비·모달·필터·체크리스트)
 ├── og-image.png      # SNS 공유 썸네일 (1200×630)
 ├── robots.txt        # 크롤러 허용(AI 검색 크롤러 포함) + 사이트맵 경로
-├── sitemap.xml       # 6개 페이지 URL
+├── sitemap.xml       # 7개 페이지 URL
 └── README.md         # 이 문서
 ```
 
@@ -39,7 +40,7 @@ seniorcareon/
 
 ## 2. 로컬에서 확인하기
 
-페이지가 6개로 나뉘어 있어 파일을 직접 열어도 되지만, 링크·상대경로 확인은 로컬 서버가 편합니다.
+페이지가 7개로 나뉘어 있어 파일을 직접 열어도 되지만, 링크·상대경로 확인은 로컬 서버가 편합니다.
 
 ```bash
 cd seniorcareon
@@ -59,6 +60,7 @@ python3 -m http.server 8080
 | `transfer.html` | 유형 탭 4개, 지역 선택, 조건 키워드 검색(예: `정원 39인`, `리프트`, `역세권`) |
 | `checklist.html` | 기관 유형 탭(주야간보호 16항목 / 방문요양 14항목), 4단계 진행률·단계별 카운터, `localStorage` 저장, 초기화, 인력 채용관 연결, 운영 파트너 7종·위탁급식 안내, FAQ 8문항 |
 | `education.html` | 분야 칩 5개, 지역 선택, 동네·지하철역 검색, 12곳 목록, 입점·홍보 문의 |
+| `supplies.html` | 카테고리 칩 5개(전체·센터 개설 필수·위생·기저귀·안전·낙상방지·식사·일상보조), 용품명 검색, 돌봄 용품 8종 카드(가격 미표기 → 쿠팡 파트너스 링크), B2B 대량 납품·제휴 문의 |
 
 공통으로 모든 페이지에서 동작하는 것:
 
@@ -75,7 +77,7 @@ python3 -m http.server 8080
 ### 방법 A — 웹에서 업로드
 
 1. `github.com/GAON826/seniorcareon` → **Add file → Upload files**
-2. 위 파일 12개를 끌어다 놓기 → **Commit changes**
+2. 위 파일 13개를 끌어다 놓기 → **Commit changes**
 3. **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**
 4. 1~2분 뒤 `https://gaon826.github.io/seniorcareon/` 접속
 
@@ -102,9 +104,9 @@ git add . && git commit -m "다중 페이지 포털 개편" && git push
 
 | 항목 | 현재 값 | 위치 |
 |---|---|---|
-| 사이트 주소 | `https://gaon826.github.io/seniorcareon/` | 6개 HTML의 `canonical`·`og:url`, JSON-LD, `sitemap.xml`(6곳), `robots.txt` |
-| 문의 이메일 | `help@seniorcareon.kr` | 6개 HTML의 푸터·문의 모달·폼 안내, `app.js`의 `SCO.site.email`(메일 전송) |
-| 대표자 / 사업자번호 / 주소 / 신고 번호 | `대표 ○○○` · `000-00-00000` · `서울특별시 ○○구 ○○로 00, 0층` · `신고 준비 중` | 6개 HTML의 푸터 사업자 정보 |
+| 사이트 주소 | `https://gaon826.github.io/seniorcareon/` | 7개 HTML의 `canonical`·`og:url`, JSON-LD, `sitemap.xml`(7곳), `robots.txt` |
+| 문의 이메일 | `help@seniorcareon.kr` | 7개 HTML의 푸터·문의 모달·폼 안내, `app.js`의 `SCO.site.email`(메일 전송) |
+| 대표자 / 사업자번호 / 주소 / 신고 번호 | `대표 ○○○` · `000-00-00000` · `서울특별시 ○○구 ○○로 00, 0층` · `신고 준비 중` | 7개 HTML의 푸터 사업자 정보 |
 
 치환 예시(터미널):
 
@@ -162,6 +164,20 @@ sed -i '' 's|help@seniorcareon\.kr|실제이메일@도메인.com|g' *.html app.j
 `id`와 `data-key`는 **중복되지 않는 값**으로 바꿔야 저장이 꼬이지 않습니다.
 진행률은 `localStorage`의 `sco.checklist.v1.<data-key>` 키로 저장되고, 항목 수가 바뀌면 진행률·단계 카운터는 자동 계산됩니다.
 
+### 용품관 (`supplies.html`)
+
+`<div class="supply-grid" id="supplyGrid">` 안의 `<article class="supply-card" data-cats="hygiene">` 하나를 복사해 수정합니다.
+
+| 속성 | 값 |
+|---|---|
+| `data-cats` | `essential` 센터 개설 필수 · `hygiene` 위생·기저귀 · `safety` 안전·낙상방지 · `meal` 식사·일상보조 — **공백으로 여러 개** 지정할 수 있습니다(예: `"essential hygiene"`) |
+
+- 카테고리 칩(`#supplyChips .pill`)의 `data-cat`은 `app.js`의 `SCO.supplyCats`와 맞춰 주세요.
+- 상품 링크는 **쿠팡 파트너스 → 링크 생성 → 간편 링크 만들기**로 만든 `https://link.coupang.com/a/…` 단축 링크를 넣고, `target="_blank" rel="noopener noreferrer sponsored"`를 유지합니다.
+- **가격은 페이지에 적지 않습니다.** 가격·재고는 링크를 눌러 쿠팡에서 확인하도록 두면 매일 최신화할 필요가 없습니다.
+- 상단 대가성 문구(“이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.”)는 삭제하지 마세요.
+- B2B 배너 버튼의 `data-subject`는 문의 모달 선택지 `B2B 용품 납품·제휴 문의`와 **글자까지 같아야** 자동 선택됩니다(7개 페이지 모두 선택지 추가됨).
+
 ### 공통 데이터 (`app.js`)
 
 `app.js` 맨 위 `SCO` 객체에 사이트 정보·직종·지역·유형 목록이 정리되어 있습니다.
@@ -170,7 +186,7 @@ sed -i '' 's|help@seniorcareon\.kr|실제이메일@도메인.com|g' *.html app.j
 SCO.site.email       // 문의 폼 전송 주소
 SCO.site.pages       // 페이지 경로(홈·채용관·알바·매물·체크리스트·교육원)
 SCO.regions          // 17개 시/도
-SCO.jobCats/albaTypes/dealTypes/eduFields  // 필터 키와 이름
+SCO.jobCats/albaTypes/dealTypes/eduFields/supplyCats  // 필터 키와 이름
 ```
 
 직종·유형을 추가할 때는 **`app.js`의 목록 + 해당 페이지의 필터 칩 + 카드 `data-*` 속성**을 함께 맞춰 주세요.
@@ -182,7 +198,7 @@ SCO.jobCats/albaTypes/dealTypes/eduFields  // 필터 키와 이름
 - 페이지별 `title`·`description`·`canonical`·Open Graph·Twitter Card, 공통 `theme-color`·geo 메타
 - **JSON-LD**: 홈 `WebSite`(사이트 내 검색 `SearchAction` 포함) + `Organization`, 하위 페이지 `CollectionPage`/`WebPage` + `BreadcrumbList`, 체크리스트 페이지 `FAQPage`(화면 FAQ 8문항과 동일)
 - `robots.txt`: `Allow: /` + GPTBot·OAI-SearchBot·ClaudeBot·PerplexityBot·Google-Extended 허용 → AI 검색 추천에 인용될 수 있게 열어 둠
-- `sitemap.xml`: 6개 URL(홈·채용관·알바전용관·양도양수·체크리스트·교육원)
+- `sitemap.xml`: 7개 URL(홈·채용관·알바전용관·양도양수·체크리스트·교육원·용품관)
 - **본문 텍스트화**: 공고·매물·교육원·체크리스트·FAQ가 모두 HTML 텍스트로 들어 있어 크롤러가 읽을 수 있습니다(JS 렌더링 의존 없음).
 - 반복 노출되는 홈 하이라이트 3~7건은 원본 카드를 그대로 복제한 것이라, 실제 공고로 교체할 때 홈 하이라이트도 함께 갱신하세요.
 - **예시 공고에는 `JobPosting` 구조화 데이터를 넣지 않았습니다.** 실제로 존재하지 않는 공고를 Google 채용 색인에 올리면 스팸 처리될 수 있습니다.
@@ -194,7 +210,7 @@ https://내도메인/robots.txt
 https://내도메인/sitemap.xml
 ```
 
-Google Search Console → URL 검사 → 색인 요청 / 네이버 서치어드바이저 → 사이트맵 제출(6개 URL 일괄 제출 가능)
+Google Search Console → URL 검사 → 색인 요청 / 네이버 서치어드바이저 → 사이트맵 제출(7개 URL 일괄 제출 가능)
 
 ---
 
@@ -211,7 +227,7 @@ Google Search Console → URL 검사 → 색인 요청 / 네이버 서치어드�
 
 ## 9. 폰트 (Pretendard)
 
-6개 HTML `<head>`에 **Pretendard Variable 웹폰트(jsDelivr CDN)** 가 연결되어 있습니다. 폰트를 못 받아도 `styles.css`의 시스템 폰트 폴백(`Pretendard, -apple-system, Apple SD Gothic Neo, Malgun Gothic …`)으로 그대로 보입니다.
+7개 HTML `<head>`에 **Pretendard Variable 웹폰트(jsDelivr CDN)** 가 연결되어 있습니다. 폰트를 못 받아도 `styles.css`의 시스템 폰트 폴백(`Pretendard, -apple-system, Apple SD Gothic Neo, Malgun Gothic …`)으로 그대로 보입니다.
 
 ```html
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -245,6 +261,7 @@ Google Search Console → URL 검사 → 색인 요청 / 네이버 서치어드�
 | 로컬 Chromium | 6개 페이지 콘솔 오류·pageerror **0건**, 채용관 필터(20→3), 상세 모달·문의 모달 열림, 1440px·390px 모두 가로 스크롤 없음 |
 | 실서비스 | `/`, `jobs.html`, `parttime.html`, `transfer.html`, `checklist.html`, `education.html`, `styles.css`, `app.js`, `sitemap.xml`, `robots.txt`, `og-image.png` 모두 **200 OK**, 6개 HTML·CSS·JS·sitemap·README의 원격 파일이 로컬과 **바이트 동일(sha256)**, 실서비스 6개 페이지 **콘솔 오류 0건**, 네이비 유틸리티 바 `rgb(22,64,125)`·화이트 헤더 확인, Pretendard 로드 확인 |
 | Sitemap | 6개 URL XML 파싱 정상·전부 200 |
+| **용품관 추가(2026-12-18)** | 7개 페이지 내비·푸터·모바일 메뉴에 `용품관` 반영, `sitemap.xml` 7개 URL. 7개 페이지 모두 **200 OK**·원격 파일 로컬과 **바이트 동일**. 반응형(iframe 뷰포트 실측) 390/1120/1280/1440/1920px **가로 스크롤 0px**, 1120~1920px 내비 **1줄·겹침 0**(1120px에서 내비 끝 663px ↔ CTA 시작 912px). 용품관 필터 실측: 전체 8 · 센터 개설 필수 4 · 위생·기저귀 4 · 안전·낙상방지 3 · 식사·일상보조 1 · 검색 “매트” 2 · 초기화 8. B2B 버튼 → 문의 모달 분야 `B2B 용품 납품 · 제휴 문의` 자동 선택·내용 자동 입력 확인. 쿠팡 단축 링크 8개 **302 응답 + `lptag=AF4517932`** 확인 |
 
 검증 스크린샷: `work/seniorcareon-live/seniorcareon-medijob-live-{home,jobs,parttime,transfer,checklist,education}-{desktop,mobile}.png`, 대표 홈 컷 `work/seniorcareon-live/seniorcareon-medijob-live-desktop.png`
 
