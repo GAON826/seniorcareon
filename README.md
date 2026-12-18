@@ -231,23 +231,22 @@ Google Search Console → URL 검사 → 색인 요청 / 네이버 서치어드�
 
 ---
 
-## 10. 검증 결과 (2026-12-18, 다중 페이지 개편 후)
+## 10. 검증 결과 (2026-12-18, 메디잡 스타일 라이브 배포 후)
 
 | 항목 | 결과 |
 |---|---|
-| 콘텐츠 보존 | 이전 단일 페이지의 **본문 텍스트 1,056줄**(12자 이상 문장 기준)이 새 6개 페이지 중 하나에 그대로 존재(누락 0) — 채용 20건, 알바 8건, 매물 6건, 체크리스트 16+14항목, 교육기관 12곳, 파트너 7종, FAQ 8문항, 문의 폼, 사업자 정보, 약관·개인정보 다이얼로그 |
-| HTML 구조 | 6개 페이지 모두 오류 0: 중복 id 0, h1 1개씩, 끊긴 내부 링크·앵커 0, `aria-controls`/`aria-labelledby` 누락 0, 남은 템플릿 토큰 0 |
-| JSON-LD | 6개 페이지 파싱 성공(WebSite·Organization·CollectionPage·WebPage·BreadcrumbList·FAQPage) |
-| CSS | 중괄호 410/410 균형, 미정의 `var()` 0 |
+| 콘텐츠 보존 | 이전(딥그린) 6개 페이지와 대조해 **채용 20건·알바 8건·매물 6건·교육기관 12곳·체크리스트 30항목(16+14)·파트너 16블록·FAQ 8문항 제목 전부 일치(누락 0)**. 바뀐 것은 히어로·섹션 제목의 문구와 색·레이아웃뿐 |
+| `예시 시안` 배지 | 6개 페이지 유틸리티 바에서 제거(남은 `util-tag` 0), 개별 공고의 `[예시]` 표기는 유지 |
+| SEO 헤드 | canonical·robots·`format-detection`·OG·Twitter Card·`geo.*`·JSON-LD(WebSite·Organization·CollectionPage·WebPage·BreadcrumbList·FAQPage) 기존 값 그대로 유지, `theme-color`만 `#16407d`로 변경 |
+| HTML 구조 | 6개 페이지 모두 중복 id 0, h1 각 1개, 끊긴 내부 링크·앵커 0, `aria-controls`/`aria-labelledby`/`aria-describedby` 참조 누락 0, 남은 템플릿 토큰 0 |
+| JSON-LD | 6개 페이지 모두 JSON 파싱 성공 |
+| CSS | 중괄호 484/484 균형, 미정의 `var()` 0 |
 | JavaScript | esprima 파싱 성공 |
-| 실제 Chromium 동작 | 내비 6개 링크 이동, 홈 검색(직종+지역+검색어 → `jobs.html` 조건 적용 1건), 인기 직종 칩·직종 카드 이동, 채용관 필터(20→계약의사 2→+경기 1→초기화 20→검색 3→빈 결과), 상세 모달 열기/닫기·문의 모달 연결, 문의 폼 검증·전송 경로, 약관 다이얼로그, 알바 필터(8→2/3/2/1→8), 매물 필터(6→2→서울 1→리프트 1→6), 교육원 필터(12→방문재활 3→요양보호사+경기 1→정자역 1→12), 체크리스트 체크·저장·새로고침 복원·탭 전환·초기화, 모바일 햄버거 열기/링크 후 닫힘 — **콘솔 오류 0건** |
-| 반응형 | 320 / 360 / 390 / 430 / 600 / 768 / 900 / 1024 / 1120 / 1280 / 1440 / 1920px — 6개 페이지 모두 **가로 스크롤 없음**, 1120px에서 내비·헤더 CTA 겹침 없음 |
-| Sitemap | 6개 URL XML 파싱 정상 |
+| 로컬 Chromium | 6개 페이지 콘솔 오류·pageerror **0건**, 채용관 필터(20→3), 상세 모달·문의 모달 열림, 1440px·390px 모두 가로 스크롤 없음 |
+| 실서비스 | `/`, `jobs.html`, `parttime.html`, `transfer.html`, `checklist.html`, `education.html`, `styles.css`, `app.js`, `sitemap.xml`, `robots.txt`, `og-image.png` 모두 **200 OK**, 6개 HTML·CSS·JS·sitemap·README의 원격 파일이 로컬과 **바이트 동일(sha256)**, 실서비스 6개 페이지 **콘솔 오류 0건**, 네이비 유틸리티 바 `rgb(22,64,125)`·화이트 헤더 확인, Pretendard 로드 확인 |
+| Sitemap | 6개 URL XML 파싱 정상·전부 200 |
 
-검증 스크린샷: `work/seniorcareon-preview2/` (페이지별 `*-desktop.png`, `*-mobile.png`, 모달·푸터·헤더 확인컷)
-배포 후 실서비스 스크린샷: `work/seniorcareon-live/`
-
----
+검증 스크린샷: `work/seniorcareon-live/seniorcareon-medijob-live-{home,jobs,parttime,transfer,checklist,education}-{desktop,mobile}.png`, 대표 홈 컷 `work/seniorcareon-live/seniorcareon-medijob-live-desktop.png`
 
 ## 11. 다음 단계 제안
 
