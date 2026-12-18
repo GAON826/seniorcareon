@@ -32,7 +32,7 @@ seniorcareon/
 └── README.md         # 이 문서
 ```
 
-배포 시 이 폴더의 파일을 **저장소 루트**에 그대로 올리면 됩니다(하위 폴더 없음).
+배포 시 이 폴더의 파일을 **저장소 루트**에 그대로 올리면 됩니다(하위 폴더 없음). 좌·우 날개 배너에 이미지를 넣을 때만 아래 `assets/` 폴더를 만듭니다(6절 「좌우 배너에 이미지 넣는 법」 참고).
 
 > `og-image.png`는 이전 **딥그린** 버전 썸네일 그대로입니다(1200×630). 링크 공유 썸네일도 네이비 톤으로 맞추려면 같은 크기로 다시 만들어 올리면 됩니다(6개 HTML의 `og:image` 경로는 그대로).
 
@@ -294,8 +294,9 @@ Google Search Console → URL 검사 → 색인 요청 / 네이버 서치어드�
 | 실서비스 | `/`, `jobs.html`, `parttime.html`, `transfer.html`, `checklist.html`, `education.html`, `styles.css`, `app.js`, `sitemap.xml`, `robots.txt`, `og-image.png` 모두 **200 OK**, 6개 HTML·CSS·JS·sitemap·README의 원격 파일이 로컬과 **바이트 동일(sha256)**, 실서비스 6개 페이지 **콘솔 오류 0건**, 네이비 유틸리티 바 `rgb(22,64,125)`·화이트 헤더 확인, Pretendard 로드 확인 |
 | Sitemap | 6개 URL XML 파싱 정상·전부 200 |
 | **용품관 추가(2026-12-18)** | 7개 페이지 내비·푸터·모바일 메뉴에 `용품관` 반영, `sitemap.xml` 7개 URL. 7개 페이지 모두 **200 OK**·원격 파일 로컬과 **바이트 동일**. 반응형(iframe 뷰포트 실측) 390/1120/1280/1440/1920px **가로 스크롤 0px**, 1120~1920px 내비 **1줄·겹침 0**(1120px에서 내비 끝 663px ↔ CTA 시작 912px). 용품관 필터 실측: 전체 8 · 센터 개설 필수 4 · 위생·기저귀 4 · 안전·낙상방지 3 · 식사·일상보조 1 · 검색 “매트” 2 · 초기화 8. B2B 버튼 → 문의 모달 분야 `B2B 용품 납품 · 제휴 문의` 자동 선택·내용 자동 입력 확인. 쿠팡 단축 링크 8개 **302 응답 + `lptag=AF4517932`** 확인 |
+| **좌·우 날개 배너(2026-12-18)** | 7개 페이지 공통 반영·원격 파일 **바이트 동일**. **1440px 이상에서만** 좌(티얼 `#0f766e`)·우(코랄 `#e0532c`) 고정 표시, **1439px 이하·390px·360px는 `display: none`**. iframe 뷰포트 실측: 전 7개 페이지 **가로 스크롤 0px**, 1440px(폭 114px)·1600/1920px(폭 160px) 모두 본문 `.wrap`과 **겹침 0px**·텍스트 잘림 0. 라이브 1920px에서 왼쪽 `제휴 문의하기` → 문의 모달(분야 `위탁급식 · 도시락 제휴`·내용 자동 입력), `AD 01` → `기타`, `AD 02` → `교육기관 입점 · 홍보` 자동 선택, 오른쪽 `용품관 바로가기` `href="supplies.html"` 확인. 이미지 슬롯 테스트: `<img class="wing-ad-img">` 주석 해제 시 텍스트 카드 숨김·이미지가 배너 폭에 꽉 차게 표시, 파일 없음(로드 실패) 시 이미지 제거 후 텍스트 카드 자동 폴백 |
 
-검증 스크린샷: `work/seniorcareon-live/seniorcareon-medijob-live-{home,jobs,parttime,transfer,checklist,education}-{desktop,mobile}.png`, 대표 홈 컷 `work/seniorcareon-live/seniorcareon-medijob-live-desktop.png`
+검증 스크린샷: `work/seniorcareon-live/seniorcareon-medijob-live-{home,jobs,parttime,transfer,checklist,education}-{desktop,mobile}.png`, 대표 홈 컷 `work/seniorcareon-live/seniorcareon-medijob-live-desktop.png`, 좌·우 날개 라이브 컷 `work/seniorcareon-live/seniorcareon-wing-live-desktop.png`
 
 ## 11. 다음 단계 제안
 
