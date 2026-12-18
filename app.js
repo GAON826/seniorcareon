@@ -831,4 +831,21 @@
     if (supQuery && sQuery) { supQuery.value = sQuery; }
     applySupplies();
   }
+
+  /* =========================================================
+     13. 좌·우 날개 배너 — 이미지 슬롯(.wing-ad-img) 교체 지원
+     주석 처리된 <img class="wing-ad-img"> 주석을 풀면 텍스트 카드를 숨기고
+     이미지를 꽉 채워 보여 줍니다. 이미지가 없거나 깨지면 텍스트 카드로 폴백합니다.
+     ========================================================= */
+  $all(".wing-banner .wing-slot").forEach(function (slot) {
+    var img = slot.querySelector(".wing-ad-img");
+    if (!img) { return; }
+    function useImage() { slot.classList.add("has-image"); }
+    function useFallback() { slot.classList.remove("has-image"); img.remove(); }
+    img.addEventListener("load", useImage);
+    img.addEventListener("error", useFallback);
+    if (img.complete) {
+      if (img.naturalWidth > 0) { useImage(); } else { useFallback(); }
+    }
+  });
 })();
