@@ -20,7 +20,8 @@
         parttime: "parttime.html",
         transfer: "transfer.html",
         checklist: "checklist.html",
-        education: "education.html"
+        education: "education.html",
+        supplies: "supplies.html"
       }
     },
     regions: [
@@ -53,6 +54,12 @@
       { key: "nurse", label: "② 방문간호·치매전문" },
       { key: "rehab", label: "③ 방문재활 실무" },
       { key: "startup", label: "④ 센터 개설·공단평가" }
+    ],
+    supplyCats: [
+      { key: "essential", label: "센터 개설 필수" },
+      { key: "hygiene", label: "위생·기저귀" },
+      { key: "safety", label: "안전·낙상방지" },
+      { key: "meal", label: "식사·일상보조" }
     ]
   };
   window.SCO = SCO;
@@ -765,4 +772,63 @@
     fill.style.width = pct + "%";
     pctLabel.textContent = names[group] + " " + count + "/" + total + " 완료 (" + pct + "%)";
   })();
+
+  /* =========================================================
+     12. 용품관 필터 (카테고리 필터 · 키워드 검색)
+     ========================================================= */
+  var supCards = $all("#supplyGrid .supply-card");
+  var supChips = $all("#supplyChips .pill");
+  var supQuery = $("#supplyQuery");
+  var supCount = $("#supplyCount");
+  var supEmpty = $("#supplyEmpty");
+  var supReset = $("#supplyReset");
+  var supState = { cat: "all", q: "" };
+
+  function applySupplies() {
+    var q = (supState.q || "").trim().toLowerCase();
+    var shown = 0;
+    supCards.forEach(function (card) {
+      var cats = String(card.getAttribute("data-cats") || "").split(/\s+/);
+      var okCat = supState.cat === "all" || cats.indexOf(supState.cat) !== -1;
+      var okQuery = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+      var ok = okCat && okQuery;
+      card.hidden = !ok;
+      if (ok) { shown++; }
+    });
+    if (supCount) { supCount.textContent = String(shown); }
+    if (supEmpty) { supEmpty.hidden = shown !== 0; }
+    supChips.forEach(function (chip) {
+      var onChip = chip.getAttribute("data-cat") === supState.cat;
+      chip.classList.toggle("is-active", onChip);
+      chip.setAttribute("aria-pressed", onChip ? "true" : "false");
+    });
+  }
+
+  if (supCards.length) {
+    supChips.forEach(function (chip) {
+      on(chip, "click", function () {
+        supState.cat = chip.getAttribute("data-cat") || "all";
+        applySupplies();
+      });
+    });
+    var supTimer = null;
+    on(supQuery, "input", function () {
+      if (supTimer) { window.clearTimeout(supTimer); }
+      supTimer = window.setTimeout(function () {
+        supState.q = supQuery.value;
+        applySupplies();
+      }, 140);
+    });
+    on(supReset, "click", function () {
+      supState = { cat: "all", q: "" };
+      if (supQuery) { supQuery.value = ""; }
+      applySupplies();
+    });
+    var sCat = param("cat");
+    var sQuery = param("q");
+    if (sCat && (sCat === "all" || hasValue(SCO.supplyCats, sCat))) { supState.cat = sCat; }
+    if (sQuery) { supState.q = sQuery; }
+    if (supQuery && sQuery) { supQuery.value = sQuery; }
+    applySupplies();
+  }
 })();
