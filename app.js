@@ -300,7 +300,7 @@
     detailDialog.innerHTML =
       '<div class="policy-head">' +
         '<h2 id="detailTitle">공고 상세</h2>' +
-        '<button type="button" class="policy-close" aria-label="닫기">✕</button>' +
+        '<button type="button" class="policy-close" aria-label="닫기">×</button>' +
       '</div>' +
       '<div class="policy-body detail-body" id="detailBody"></div>';
     doc.body.appendChild(detailDialog);
@@ -731,4 +731,38 @@
       });
     });
   }
+
+  /* =========================================================
+     11. 홈 히어로 — 개설 체크리스트 진행률 요약
+     ========================================================= */
+  (function () {
+    var fill = doc.getElementById("heroCheckFill");
+    var pctLabel = doc.getElementById("heroCheckPct");
+    if (!fill || !pctLabel) { return; }
+
+    var storePrefix = "sco.checklist.v1.";
+    var totals = { dc: 16, vs: 14 };
+    var names = { dc: "주야간보호", vs: "방문요양" };
+    var done = { dc: 0, vs: 0 };
+
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var key = window.localStorage.key(i);
+        if (!key || key.indexOf(storePrefix) !== 0) { continue; }
+        if (window.localStorage.getItem(key) !== "1") { continue; }
+        var id = key.slice(storePrefix.length);
+        var m = /^(dc|vs)(\d+)$/.exec(id);
+        if (!m) { continue; }
+        var num = parseInt(m[2], 10);
+        if (num >= 1 && num <= totals[m[1]]) { done[m[1]]++; }
+      }
+    } catch (e) {}
+
+    var group = (done.dc === 0 && done.vs > 0) ? "vs" : "dc";
+    var total = totals[group];
+    var count = Math.min(done[group], total);
+    var pct = total ? Math.round(count * 100 / total) : 0;
+    fill.style.width = pct + "%";
+    pctLabel.textContent = names[group] + " " + count + "/" + total + " 완료 (" + pct + "%)";
+  })();
 })();

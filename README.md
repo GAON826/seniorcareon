@@ -2,11 +2,13 @@
 
 요양·돌봄·재활 인력 **채용**과 **센터 개설·양도양수**를 한 곳에서 연결하는 정적 포털 사이트입니다.
 상단 메뉴(홈 · 채용관 · 알바전용관 · 양도양수·매물 · 개설·제휴 · 교육원)를 누르면 각 화면이 **독립 페이지**로 열립니다.
-외부 CDN·서버·DB 없이 HTML + CSS + JS 파일만으로 동작하며, GitHub Pages에 그대로 배포됩니다.
+서버·DB 없이 HTML + CSS + JS 파일만으로 동작하며, GitHub Pages에 그대로 배포됩니다(웹폰트만 jsDelivr CDN 사용).
 
 - 배포 주소: **https://gaon826.github.io/seniorcareon/**
 - 저장소: https://github.com/GAON826/seniorcareon
-- 브랜드 컬러: 딥그린 `#165b45` + 웜골드 `#d97706` + 화이트 카드
+- 디자인: **메디잡·사람인 스타일** — 상단 네이비 유틸리티 바 + 화이트 본문 + 1px 테두리 카드, 이모지 없이 텍스트·라인 SVG
+- 브랜드 컬러: 네이비 `#16407d` · 블루 `#1d5bbf` · 코랄 강조 `#e0532c` · 화이트 `#ffffff` · 섹션 배경 `#f5f7fa` · 테두리 `#e1e5eb`
+- 폰트: Pretendard Variable (jsDelivr CDN, 시스템 폰트 폴백)
 - 반응형: 320px ~ 1920px (헤더 1120px 기준 데스크톱 전환, 카드 1/2/3열)
 
 ---
@@ -30,6 +32,8 @@ seniorcareon/
 ```
 
 배포 시 이 폴더의 파일을 **저장소 루트**에 그대로 올리면 됩니다(하위 폴더 없음).
+
+> `og-image.png`는 이전 **딥그린** 버전 썸네일 그대로입니다(1200×630). 링크 공유 썸네일도 네이비 톤으로 맞추려면 같은 크기로 다시 만들어 올리면 됩니다(6개 HTML의 `og:image` 경로는 그대로).
 
 ---
 
@@ -205,16 +209,16 @@ Google Search Console → URL 검사 → 색인 요청 / 네이버 서치어드�
 
 ---
 
-## 9. 폰트 (Pretendard) 적용하기
+## 9. 폰트 (Pretendard)
 
-지금은 **시스템 폰트**로 동작합니다(외부 요청 0건, 오프라인에서도 동일).
-Pretendard를 웹폰트로 쓰려면 6개 HTML `<head>`에 아래 한 줄을 추가하세요.
+6개 HTML `<head>`에 **Pretendard Variable 웹폰트(jsDelivr CDN)** 가 연결되어 있습니다. 폰트를 못 받아도 `styles.css`의 시스템 폰트 폴백(`Pretendard, -apple-system, Apple SD Gothic Neo, Malgun Gothic …`)으로 그대로 보입니다.
 
 ```html
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 ```
 
-완전한 오프라인을 유지하려면 `PretendardVariable.woff2` 파일을 같은 폴더에 두고 `styles.css` 맨 위에 추가합니다.
+외부 요청 없이(오프라인에서도 동일하게) 쓰려면 두 줄을 지우고, `PretendardVariable.woff2` 파일을 같은 폴더에 두고 `styles.css` 맨 위에 추가합니다.
 
 ```css
 @font-face {
