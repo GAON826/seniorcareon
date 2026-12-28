@@ -30,6 +30,7 @@
     ],
     jobCats: [
       { key: "integrated", label: "통합돌봄(사회복지사·코디)" },
+      { key: "visit", label: "방문요양(재가 요양보호사)" },
       { key: "rehab", label: "방문재활(물리·작업치료사)" },
       { key: "nurse", label: "방문간호(간호사·조무사)" },
       { key: "doctor", label: "계약의사(촉탁의)·방문진료" },
@@ -833,7 +834,390 @@
   }
 
   /* =========================================================
-     13. 좌·우 날개 배너 — 이미지 슬롯(.wing-ad-img) 교체 지원
+     13. 기관찾기 — 시·도/시·군·구 · 유형 · 평가등급 필터와 페이지네이션
+     데이터: data/facilities/index.json, {시도코드}.json (공공데이터 원문 가공)
+     ========================================================= */
+  (function () {
+    var facList = doc.getElementById("facList");
+    if (!facList) { return; }
+
+    var facSido = doc.getElementById("facSido");
+    var facSigungu = doc.getElementById("facSigungu");
+    var facTypeChips = $all("#facTypeChips .pill");
+    var facGradeChips = $all("#facGradeChips .pill");
+    var facQuery = doc.getElementById("facQuery");
+    var facCount = doc.getElementById("facCount");
+    var facScope = doc.getElementById("facScope");
+    var facPager = doc.getElementById("facPager");
+    var facEmpty = doc.getElementById("facEmpty");
+    var facReset = doc.getElementById("facReset");
+
+    var TYPE_LABEL = {
+      nh: "노인요양시설", gh: "노인요양공동생활가정", day: "주야간보호", visit: "방문요양",
+      nurse: "방문간호", bath: "방문목욕", short: "단기보호", goods: "복지용구", hosp: "요양병원", etc: "기타"
+    };
+    var TYPE_NAME_FULL = {
+      nh: "노인요양시설(요양원)", gh: "노인요양공동생활가정", day: "주야간보호", visit: "방문요양",
+      nurse: "방문간호", bath: "방문목욕", short: "단기보호", goods: "복지용구", hosp: "요양병원", etc: "기타"
+    };
+    var GRADE_LABEL = { A: "A · 최우수", B: "B · 우수", C: "C · 양호", D: "D", E: "E" };
+    var STAFF_LABEL = ["시설장", "사무국장", "사회복지사", "의사(전임)", "의사(촉탁)", "간호사", "간호조무사", "치위생사", "물리치료사", "작업치료사", "요양보호사", "영양사", "기타"];
+    var DATA_BASE = "data/facilities/";
+    var PAGE_SIZE = 20;
+
+    var facIndex = null;
+    var facCache = {};
+    var facRows = [];
+    var facLoadToken = 0;
+    var facReady = false;
+    var facState = { sido: "11", sigungu: "all", type: "all", grade: "all", q: "", page: 1 };
+
+    function facEsc(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function facNum(n) {
+      try { return Number(n).toLocaleString("ko-KR"); } catch (e) { return String(n); }
+    }
+    function facNorm(s) {
+      return String(s || "").toLowerCase().replace(/\s+/g, "");
+    }
+    function facSidoInfo(code) {
+      if (!facIndex) { return null; }
+      for (var i = 0; i < facIndex.sidos.length; i++) {
+        if (facIndex.sidos[i].code === code) { return facIndex.sidos[i]; }
+      }
+      return null;
+    }
+
+    function loadSidoFile(code) {
+      if (facCache[code]) { return Promise.resolve(facCache[code]); }
+      return fetch(DATA_BASE + code + ".json", { cache: "force-cache" })
+        .then(function (r) {
+          if (!r.ok) { throw new Error("HTTP " + r.status); }
+          return r.json();
+        })
+        .then(function (d) {
+          facCache[code] = d.items || [];
+          return facCache[code];
+        });
+    }
+
+    function facFillSigungu() {
+      if (!facSigungu) { return; }
+      facSigungu.innerHTML = "";
+      var optAll = doc.createElement("option");
+      optAll.value = "all";
+      optAll.textContent = facState.sido === "all" ? "전체 시·군·구 (시·도 선택 시)" : "전체 시·군·구";
+      facSigungu.appendChild(optAll);
+      var info = facState.sido === "all" ? null : facSidoInfo(facState.sido);
+      if (!info) {
+        facSigungu.disabled = true;
+        return;
+      }
+      facSigungu.disabled = false;
+      (info.districts || []).forEach(function (d) {
+        var o = doc.createElement("option");
+        o.value = d.name;
+        o.textContent = d.name + " (" + facNum(d.count) + ")";
+        facSigungu.appendChild(o);
+      });
+      facSigungu.value = "all";
+    }
+
+    function facLoad() {
+      var token = ++facLoadToken;
+      var p;
+      if (facState.sido === "all") {
+        if (facScope) { facScope.textContent = "전국 데이터를 불러오는 중…"; }
+        facList.innerHTML = "<div class=\"fac-loading\">전국 16개 시·도의 기관 정보를 불러오는 중입니다…</div>";
+        p = Promise.all(facIndex.sidos.map(function (s) { return loadSidoFile(s.code); }))
+          .then(function (lists) {
+            var out = [];
+            lists.forEach(function (list) { out = out.concat(list); });
+            return out;
+          });
+      } else {
+        if (facScope) { facScope.textContent = "불러오는 중…"; }
+        p = loadSidoFile(facState.sido);
+      }
+      p.then(function (rows) {
+        if (token !== facLoadToken) { return; }
+        facRows = rows;
+        facReady = true;
+        facApply(true);
+      }).catch(function () {
+        if (token !== facLoadToken) { return; }
+        facReady = false;
+        facRows = [];
+        if (facCount) { facCount.textContent = "0"; }
+        if (facScope) { facScope.textContent = "데이터를 불러오지 못했습니다"; }
+        facList.innerHTML = "<div class=\"fac-loading\">기관 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>";
+        if (facPager) { facPager.innerHTML = ""; }
+      });
+    }
+
+    function facFiltered() {
+      var q = facNorm(facState.q);
+      var out = [];
+      for (var i = 0; i < facRows.length; i++) {
+        var r = facRows[i];
+        if (facState.sigungu !== "all" && r[3] !== facState.sigungu) { continue; }
+        if (facState.type !== "all" && ("|" + r[2] + "|").indexOf("|" + facState.type + "|") === -1) { continue; }
+        if (facState.grade !== "all") {
+          if (facState.grade === "none") { if (r[6]) { continue; } }
+          else if (r[6] !== facState.grade) { continue; }
+        }
+        if (q) {
+          var hay = facNorm(r[1] + " " + r[4] + " " + r[3]);
+          if (hay.indexOf(q) === -1) { continue; }
+        }
+        out.push(r);
+      }
+      return out;
+    }
+
+    function facTypeBadges(typesStr) {
+      var types = String(typesStr || "").split("|");
+      var out = "";
+      types.forEach(function (t) {
+        if (!TYPE_LABEL[t]) { return; }
+        var extra = t === "hosp" ? " fac-badge--hosp" : (t === "goods" ? " fac-badge--goods" : "");
+        out += '<span class="fac-badge' + extra + '">' + facEsc(TYPE_LABEL[t]) + "</span>";
+      });
+      return out;
+    }
+
+    function facGradeBadge(grade) {
+      if (!grade) { return '<span class="fac-grade fac-grade--none">평가미대상</span>'; }
+      return '<span class="fac-grade fac-grade--' + facEsc(grade) + '">' + facEsc(GRADE_LABEL[grade] || grade) + "</span>";
+    }
+
+    function facStaffHtml(staff) {
+      if (!staff || !staff.length) { return ""; }
+      var chips = "";
+      for (var i = 0; i < STAFF_LABEL.length; i++) {
+        var n = staff[i];
+        if (n > 0) { chips += "<span>" + facEsc(STAFF_LABEL[i]) + " " + facNum(n) + "명</span>"; }
+      }
+      return chips ? '<div class="fac-staff">' + chips + "</div>" : "";
+    }
+
+    function facCardHtml(r) {
+      var id = r[0], name = r[1], types = r[2], sg = r[3], addr = r[4], phone = r[5];
+      var grade = r[6], year = r[7], kind = r[8], cap = r[9], staff = r[10], extra = r[11], homepage = r[12], sidCode = r[13];
+      var sid = facSidoInfo(sidCode);
+      var regionName = sid ? sid.name : "";
+      var isHosp = types === "hosp" || ("|" + types + "|").indexOf("|hosp|") !== -1;
+
+      var meta = "";
+      if (regionName) { meta += "<span>" + facEsc(regionName) + " " + facEsc(sg) + "</span>"; }
+      else if (sg) { meta += "<span>" + facEsc(sg) + "</span>"; }
+      if (cap) { meta += "<span>정원 <b>" + facNum(cap) + (isHosp ? "병상" : "명") + "</b></span>"; }
+      if (phone) { meta += "<span>전화 <b>" + facEsc(phone) + "</b></span>"; }
+      if (grade) { meta += "<span>평가 <b>" + facEsc(grade) + "등급</b> (" + facEsc(year) + "년)</span>"; }
+
+      var dl = "";
+      dl += "<dt>주소</dt><dd>" + facEsc(addr || "-") + "</dd>";
+      dl += "<dt>전화번호</dt><dd>" + (phone ? facEsc(phone) : (isHosp ? "-" : "공단 공개자료에 미포함")) + "</dd>";
+      if (isHosp) {
+        dl += "<dt>병원 정보</dt><dd>" + facEsc(extra || "요양병원") + (cap ? " · 병상 " + facNum(cap) + "개" : "") + "</dd>";
+        if (homepage) {
+          var href = /^https?:\/\//i.test(homepage) ? homepage : "http://" + homepage;
+          dl += "<dt>홈페이지</dt><dd><a href=\"" + facEsc(href) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + facEsc(homepage) + "</a></dd>";
+        }
+      } else {
+        dl += "<dt>정원</dt><dd>" + (cap ? facNum(cap) + "명" : "정원 없음(방문형 급여 등)") + "</dd>";
+        var staffHtml = facStaffHtml(staff);
+        if (staffHtml) { dl += "<dt>인력 현황</dt><dd>" + staffHtml + "</dd>"; }
+      }
+      dl += "<dt>평가등급</dt><dd>" + (grade
+        ? facEsc(grade) + "등급 (" + facEsc(GRADE_LABEL[grade] || grade) + ") · " + facEsc(year) + "년 " + facEsc(kind || "평가")
+        : (isHosp ? "공단 장기요양기관 평가 대상 아님" : "평가미대상(신설·평가 전) 또는 공개된 평가결과 없음")) + "</dd>";
+      dl += "<dt>기관 코드</dt><dd>" + facEsc(id) + "</dd>";
+      dl += "<dt>데이터 출처</dt><dd>" + (isHosp
+        ? "건강보험심사평가원 「전국 병의원 및 약국 현황」 2026-09-30 기준"
+        : "국민건강보험공단 「장기요양기관 시설별 현황」 2026-06-10 · 「평가 결과」 2026-06-25 기준") + "</dd>";
+
+      var actions = "";
+      if (sid && sid.short) {
+        actions += '<a class="btn btn--outline btn--sm" href="jobs.html?region=' + encodeURIComponent(sid.short) + '">이 지역 채용공고 보기</a>';
+      }
+      actions += '<a class="btn btn--outline btn--sm" href="transfer.html">개설·양도양수 보기</a>';
+
+      return '<article class="fac-card">' +
+        '<div class="fac-card__head">' + facTypeBadges(types) + facGradeBadge(grade) + "</div>" +
+        '<h3 class="fac-name">' + facEsc(name) + "</h3>" +
+        '<p class="fac-addr">' + facEsc(addr || (regionName + " " + sg)) + "</p>" +
+        '<div class="fac-meta">' + meta + "</div>" +
+        '<details class="fac-more"><summary>상세 보기</summary>' +
+          '<div class="fac-more__body"><dl class="fac-dl">' + dl + "</dl>" +
+          '<div class="fac-actions">' + actions + "</div></div>" +
+        "</details>" +
+      "</article>";
+    }
+
+    function facRenderPager(totalPages) {
+      if (!facPager) { return; }
+      if (totalPages <= 1) { facPager.innerHTML = ""; return; }
+      var cur = facState.page;
+      var start = Math.max(1, cur - 2);
+      var end = Math.min(totalPages, start + 4);
+      start = Math.max(1, end - 4);
+      var html = "";
+      html += '<button type="button" data-page="' + (cur - 1) + '"' + (cur === 1 ? " disabled" : "") + ' aria-label="이전 페이지">‹ 이전</button>';
+      for (var p = start; p <= end; p++) {
+        html += '<button type="button" data-page="' + p + '"' + (p === cur ? ' class="is-current" aria-current="page"' : "") + ">" + p + "</button>";
+      }
+      html += '<button type="button" data-page="' + (cur + 1) + '"' + (cur === totalPages ? " disabled" : "") + ' aria-label="다음 페이지">다음 ›</button>';
+      html += '<span class="fac-pager__info">' + facNum(cur) + " / " + facNum(totalPages) + " 페이지</span>";
+      facPager.innerHTML = html;
+    }
+
+    function facScopeText(list) {
+      var parts = [];
+      if (facState.sido === "all") { parts.push("전국"); }
+      else {
+        var info = facSidoInfo(facState.sido);
+        if (info) { parts.push(info.name + (facState.sigungu !== "all" ? " " + facState.sigungu : "")); }
+      }
+      if (facState.type !== "all") { parts.push(TYPE_NAME_FULL[facState.type] || facState.type); }
+      if (facState.grade !== "all") { parts.push(facState.grade === "none" ? "평가미대상" : facState.grade + "등급"); }
+      if ((facState.q || "").trim()) { parts.push("'" + facState.q.trim() + "' 검색"); }
+      return parts.length ? "· " + parts.join(" · ") : "· 전체";
+    }
+
+    function facApply(resetPage) {
+      if (!facReady) { return; }
+      var list = facFiltered();
+      var totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (resetPage) { facState.page = 1; }
+      if (facState.page > totalPages) { facState.page = totalPages; }
+      if (facCount) { facCount.textContent = facNum(list.length); }
+      if (facScope) { facScope.textContent = facScopeText(list); }
+      if (facEmpty) { facEmpty.hidden = list.length !== 0; }
+      if (!list.length) {
+        facList.innerHTML = "";
+        if (facPager) { facPager.innerHTML = ""; }
+        return;
+      }
+      var from = (facState.page - 1) * PAGE_SIZE;
+      var slice = list.slice(from, from + PAGE_SIZE);
+      var html = "";
+      for (var i = 0; i < slice.length; i++) { html += facCardHtml(slice[i]); }
+      facList.innerHTML = html;
+      facRenderPager(totalPages);
+    }
+
+    function syncChips() {
+      facTypeChips.forEach(function (chip) {
+        var onChip = chip.getAttribute("data-type") === facState.type;
+        chip.classList.toggle("is-active", onChip);
+        chip.setAttribute("aria-pressed", onChip ? "true" : "false");
+      });
+      facGradeChips.forEach(function (chip) {
+        var onChip = chip.getAttribute("data-grade") === facState.grade;
+        chip.classList.toggle("is-active", onChip);
+        chip.setAttribute("aria-pressed", onChip ? "true" : "false");
+      });
+    }
+
+    facTypeChips.forEach(function (chip) {
+      on(chip, "click", function () {
+        facState.type = chip.getAttribute("data-type") || "all";
+        syncChips();
+        facApply(true);
+      });
+    });
+    facGradeChips.forEach(function (chip) {
+      on(chip, "click", function () {
+        facState.grade = chip.getAttribute("data-grade") || "all";
+        syncChips();
+        facApply(true);
+      });
+    });
+    on(facSido, "change", function () {
+      facState.sido = facSido.value || "all";
+      facState.sigungu = "all";
+      facFillSigungu();
+      facLoad();
+    });
+    on(facSigungu, "change", function () {
+      facState.sigungu = facSigungu.value || "all";
+      facApply(true);
+    });
+    var facTimer = null;
+    on(facQuery, "input", function () {
+      if (facTimer) { window.clearTimeout(facTimer); }
+      facTimer = window.setTimeout(function () {
+        facState.q = facQuery.value;
+        facApply(true);
+      }, 140);
+    });
+    on(facReset, "click", function () {
+      facState = { sido: "11", sigungu: "all", type: "all", grade: "all", q: "", page: 1 };
+      if (facSido) { facSido.value = "11"; }
+      if (facQuery) { facQuery.value = ""; }
+      facFillSigungu();
+      syncChips();
+      facLoad();
+    });
+    on(facPager, "click", function (e) {
+      var target = e.target instanceof Element ? e.target.closest("button[data-page]") : null;
+      if (!target || target.disabled) { return; }
+      var p = parseInt(target.getAttribute("data-page"), 10);
+      if (!p || p < 1) { return; }
+      facState.page = p;
+      facApply(false);
+      if (facList && typeof facList.scrollIntoView === "function") {
+        try { facList.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); } catch (err) {}
+      }
+    });
+
+    /* 진입 URL 조건 (?sido=41&sigungu=…&type=nh&grade=A&q=… ) */
+    function initFac() {
+      var pSido = param("sido");
+      var pSigungu = param("sigungu");
+      var pType = param("type");
+      var pGrade = param("grade");
+      var pQ = param("q");
+      if (pSido && (pSido === "all" || facSidoInfo(pSido))) {
+        facState.sido = pSido;
+      } else if (facSido && facSido.value && facSidoInfo(facSido.value)) {
+        facState.sido = facSido.value;
+      }
+      if (pType && (pType === "all" || TYPE_LABEL[pType])) { facState.type = pType; }
+      if (pGrade && (pGrade === "all" || pGrade === "none" || /^[A-E]$/.test(pGrade))) { facState.grade = pGrade; }
+      if (pQ) { facState.q = pQ; }
+      if (facSido) { facSido.value = facState.sido; }
+      facFillSigungu();
+      if (pSigungu && pSigungu !== "all") {
+        var okSg = facSigungu && $all("option", facSigungu).some(function (o) { return o.value === pSigungu; });
+        if (okSg) { facState.sigungu = pSigungu; facSigungu.value = pSigungu; }
+      }
+      if (facQuery && pQ) { facQuery.value = pQ; }
+      syncChips();
+      facLoad();
+    }
+
+    fetch(DATA_BASE + "index.json", { cache: "force-cache" })
+      .then(function (r) {
+        if (!r.ok) { throw new Error("HTTP " + r.status); }
+        return r.json();
+      })
+      .then(function (idx) {
+        facIndex = idx;
+        initFac();
+      })
+      .catch(function () {
+        if (facScope) { facScope.textContent = "데이터를 불러오지 못했습니다"; }
+        facList.innerHTML = "<div class=\"fac-loading\">기관 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>";
+      });
+  })();
+
+  /* =========================================================
+     14. 좌·우 날개 배너 — 이미지 슬롯(.wing-ad-img) 교체 지원
      주석 처리된 <img class="wing-ad-img"> 주석을 풀면 텍스트 카드를 숨기고
      이미지를 꽉 채워 보여 줍니다. 이미지가 없거나 깨지면 텍스트 카드로 폴백합니다.
      ========================================================= */

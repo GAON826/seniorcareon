@@ -1019,3 +1019,114 @@ button.wing-ad { appearance: none; -webkit-appearance: none; }
   .wing-banner--right { right: 6px; }
 }
 @media print { .wing-banner { display: none !important; } }
+
+/* ---------- 기관찾기 (facilities.html) ---------- */
+.fac-notice {
+  display: flex; gap: 10px; align-items: flex-start;
+  border: 1px solid var(--primary-line); background: var(--primary-soft);
+  border-radius: var(--radius); padding: 12px 14px; margin: 0 0 18px;
+}
+.fac-notice .ico { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--primary); }
+.fac-notice p { font-size: 14.5px; line-height: 1.6; color: #2c3b52; }
+.fac-notice b { color: var(--primary); }
+
+.fac-list { display: flex; flex-direction: column; gap: 10px; }
+.fac-card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.fac-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
+.fac-badge {
+  display: inline-flex; align-items: center; height: 23px; padding: 0 7px;
+  border: 1px solid var(--primary-line); background: var(--primary-soft); color: var(--primary);
+  border-radius: 3px; font-size: 12.5px; font-weight: 700; line-height: 1;
+}
+.fac-badge--hosp { border-color: #d8e2d5; background: #f1f8ef; color: #2e6b2f; }
+.fac-badge--goods { border-color: #e8dcc5; background: #fbf6ea; color: #8a6214; }
+.fac-grade {
+  display: inline-flex; align-items: center; height: 23px; padding: 0 7px;
+  border-radius: 3px; font-size: 12.5px; font-weight: 800; line-height: 1; margin-left: auto;
+  border: 1px solid var(--line); background: #f6f8fb; color: var(--muted);
+}
+.fac-grade--A { border-color: #16407d; background: var(--primary); color: #fff; }
+.fac-grade--B { border-color: #1d5bbf; background: #e8f0fd; color: #184a9c; }
+.fac-grade--C { border-color: #9db7dc; background: #f2f7fe; color: #27538f; }
+.fac-grade--D { border-color: #e8c98a; background: #fdf7e8; color: #8a6412; }
+.fac-grade--E { border-color: #eab6a6; background: var(--accent-soft); color: #b34320; }
+.fac-name { font-size: 17.5px; font-weight: 800; letter-spacing: -.02em; color: #101a2b; line-height: 1.4; }
+.fac-addr { font-size: 15px; color: #4b5666; margin-top: 3px; line-height: 1.5; }
+.fac-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 14.5px; color: var(--muted); }
+.fac-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.fac-meta b { color: #2c3b52; font-weight: 700; }
+.fac-more { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 9px; }
+.fac-more > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 14.5px; font-weight: 700; color: var(--primary);
+}
+.fac-more > summary::-webkit-details-marker { display: none; }
+.fac-more > summary::after { content: "▾"; font-size: 12px; transition: transform .12s ease; }
+.fac-more[open] > summary::after { transform: rotate(180deg); }
+.fac-more__body { margin-top: 10px; }
+.fac-dl { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 12px; font-size: 14.5px; }
+.fac-dl dt { color: var(--muted); font-weight: 700; }
+.fac-dl dd { margin: 0; color: #2c3b52; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.fac-staff { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.fac-staff span { display: inline-block; padding: 1px 7px; border: 1px solid var(--line); border-radius: 3px; background: #f8fafc; font-size: 13.5px; color: #35445a; }
+.fac-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+
+.fac-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 18px 0 4px; }
+.fac-pager button {
+  min-width: 34px; height: 34px; padding: 0 9px; background: #fff; border: 1px solid var(--line);
+  border-radius: 3px; font-size: 14.5px; color: #33404f; cursor: pointer;
+}
+.fac-pager button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.fac-pager button.is-current { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 800; }
+.fac-pager button:disabled { opacity: .45; cursor: default; }
+.fac-pager .fac-pager__info { width: 100%; text-align: center; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+.fac-source {
+  margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-alt); padding: 13px 15px; font-size: 13.5px; color: #58657a; line-height: 1.65;
+}
+.fac-source b { color: var(--primary); }
+.fac-source p + p { margin-top: 6px; }
+
+@media (max-width: 600px) {
+  .fac-card { padding: 12px 13px; }
+  .fac-name { font-size: 16.5px; }
+  .fac-dl { grid-template-columns: 80px minmax(0, 1fr); }
+}
+
+/* ---------- 홈: 전국 장기요양기관 찾기 밴드 ---------- */
+.section--fac { padding-top: 22px; padding-bottom: 10px; }
+.fac-band {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px;
+  border: 1px solid var(--primary-line); background: #f5f9ff; border-radius: var(--radius);
+  padding: 22px 24px;
+}
+.fac-band__eyebrow { font-size: 13.5px; font-weight: 800; color: var(--primary-mid); letter-spacing: -.01em; }
+.fac-band__title { font-size: 22px; font-weight: 800; letter-spacing: -.03em; color: #101a2b; margin-top: 4px; }
+.fac-band__desc { font-size: 15.5px; line-height: 1.6; color: #3d4b60; margin-top: 8px; max-width: 640px; }
+.fac-band__stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
+.fac-band__stats span { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: baseline; gap: 5px; }
+.fac-band__stats b { font-size: 19px; font-weight: 800; color: var(--primary); letter-spacing: -.02em; }
+.fac-band__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.fac-band__quick { border-left: 1px solid var(--primary-line); padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.fac-band__quick-title { font-size: 14px; font-weight: 800; color: #101a2b; }
+.fac-band__links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.fac-band__links a {
+  display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 4px;
+  background: #fff; border: 1px solid var(--line-strong); border-radius: 3px;
+  font-size: 14px; font-weight: 700; color: #33404f; white-space: nowrap;
+}
+.fac-band__links a:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; background: var(--primary-soft); }
+.fac-loading { padding: 28px 16px; text-align: center; font-size: 15px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+@media (max-width: 959px) {
+  .fac-band { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 16px; }
+  .fac-band__quick { border-left: 0; padding-left: 0; border-top: 1px solid var(--primary-line); padding-top: 14px; }
+  .fac-band__links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .fac-band__links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fac-band__title { font-size: 20px; }
+}
