@@ -21,6 +21,8 @@
         transfer: "transfer.html",
         checklist: "checklist.html",
         education: "education.html",
+        facilities: "facilities.html",
+        grade: "grade.html",
         supplies: "supplies.html"
       }
     },
@@ -1232,4 +1234,471 @@
       if (img.naturalWidth > 0) { useImage(); } else { useFallback(); }
     }
   });
+  /* =========================================================
+     15. 장기요양등급 모의 계산기 (grade.html)
+     · 항목 점수 → 「영역별 100점 득점 환산표」(장기요양등급판정기준에 관한 고시 제2조)는 그대로 적용
+     · 8개 서비스 군 수형분석도는 단순화한 가중 추정 모형으로 대신함 (보호자 참고용)
+     ========================================================= */
+  (function initGrade() {
+    var root = $("#gradeCalc");
+    if (!root) { return; }
+
+    var SEGS = {
+      body: [{ v: 1, label: "완전자립" }, { v: 2, label: "부분도움" }, { v: 3, label: "완전도움" }],
+      yesno: [{ v: 0, label: "아니오" }, { v: 1, label: "예" }],
+      nurse: [{ v: 0, label: "없다" }, { v: 1, label: "있다" }],
+      move: [{ v: 1, label: "없음" }, { v: 2, label: "불완전" }, { v: 3, label: "완전" }],
+      joint: [{ v: 1, label: "제한없음" }, { v: 2, label: "한쪽 제한" }, { v: 3, label: "양쪽 제한" }]
+    };
+
+    var AREAS = [
+      {
+        key: "body", name: "신체기능", title: "① 신체기능 (기본적 일상생활 · ADL)",
+        desc: "최근 한 달간 옷 입기·세수·식사·화장실 사용 등에서 다른 사람의 도움이 필요한 정도를 항목마다 고릅니다. (12항목 · 완전자립 1점 / 부분도움 2점 / 완전도움 3점)",
+        seg: "body",
+        items: [
+          { id: "b01", name: "옷 벗고 입기" },
+          { id: "b02", name: "세수하기" },
+          { id: "b03", name: "양치질하기" },
+          { id: "b04", name: "목욕하기" },
+          { id: "b05", name: "식사하기" },
+          { id: "b06", name: "체위변경하기" },
+          { id: "b07", name: "일어나 앉기" },
+          { id: "b08", name: "옮겨 앉기" },
+          { id: "b09", name: "방 밖으로 나오기" },
+          { id: "b10", name: "화장실 사용하기" },
+          { id: "b11", name: "대변 조절하기" },
+          { id: "b12", name: "소변 조절하기" }
+        ]
+      },
+      {
+        key: "cog", name: "인지기능", title: "② 인지기능",
+        desc: "최근 한 달간 보인 증상 여부를 고릅니다. (7항목 · 예 1점 / 아니오 0점)",
+        seg: "yesno",
+        items: [
+          { id: "c01", name: "단기 기억장애", hint: "방금 전에 들었던 이야기나 일을 잊는다" },
+          { id: "c02", name: "날짜 불인지", hint: "오늘이 몇 월 며칠인지 모른다" },
+          { id: "c03", name: "장소 불인지", hint: "자신이 있는 장소를 알지 못한다" },
+          { id: "c04", name: "나이·생년월일 불인지", hint: "자신의 나이나 생년월일을 모른다" },
+          { id: "c05", name: "지시 불인지", hint: "지시를 이해하지 못한다" },
+          { id: "c06", name: "상황 판단력 감퇴", hint: "주어진 상황에 대한 판단력이 떨어져 있다" },
+          { id: "c07", name: "의사소통·전달 장애", hint: "의사소통이나 전달에 장애가 있다" }
+        ]
+      },
+      {
+        key: "beh", name: "행동변화", title: "③ 행동변화",
+        desc: "최근 한 달간 보인 행동변화 증상 여부를 고릅니다. (14항목 · 예 1점 / 아니오 0점)",
+        seg: "yesno",
+        items: [
+          { id: "h01", name: "망상", hint: "남이 물건을 훔쳤다고 믿거나 자기를 해하려 한다고 잘못 믿는다" },
+          { id: "h02", name: "환각·환청", hint: "헛것을 보거나 환청을 듣는다" },
+          { id: "h03", name: "슬픈 상태·울기도 함", hint: "슬퍼 보이거나 기분이 처져 있으며 때로 울기도 한다" },
+          { id: "h04", name: "불규칙수면·주야혼돈", hint: "밤에 자다 깨거나 낮에는 지나치게 자고 밤에는 잠을 이루지 못한다" },
+          { id: "h05", name: "도움에 저항", hint: "주위 사람이 도와주려 할 때 도와주는 것에 저항한다" },
+          { id: "h06", name: "서성거림·안절부절못함", hint: "한군데 가만히 있지 못하고 서성거리거나 안절부절못한다" },
+          { id: "h07", name: "길을 잃음", hint: "길을 잃거나 헤맨 적이 있다. 외출하면 혼자 집·병원·시설로 들어오지 못한다" },
+          { id: "h08", name: "폭언·위협행동", hint: "화를 내며 폭언이나 폭행 등 위협적인 행동을 보인다" },
+          { id: "h09", name: "밖으로 나가려함", hint: "혼자서 밖으로 나가려고 해서 눈을 뗄 수가 없다" },
+          { id: "h10", name: "물건 망가트리기", hint: "물건을 망가트리거나 부순다" },
+          { id: "h11", name: "의미 없거나 부적절한 행동", hint: "의미없거나 부적절한 행동을 자주 보인다" },
+          { id: "h12", name: "돈·물건 감추기", hint: "돈이나 물건을 장롱같이 찾기 어려운 곳에 감춘다" },
+          { id: "h13", name: "부적절한 옷 입기", hint: "옷을 부적절하게 입는다" },
+          { id: "h14", name: "대소변 불결행위", hint: "대소변을 벽이나 옷에 바르는 등 행위를 한다" }
+        ]
+      },
+      {
+        key: "nurse", name: "간호처치", title: "④ 간호처치",
+        desc: "최근 2주간 증상 유무를 고릅니다. (9항목 · 있다 1점 / 없다 0점)",
+        seg: "nurse",
+        items: [
+          { id: "n01", name: "기관지 절개관 간호" },
+          { id: "n02", name: "흡인" },
+          { id: "n03", name: "산소요법" },
+          { id: "n04", name: "욕창간호" },
+          { id: "n05", name: "경관 영양" },
+          { id: "n06", name: "암성통증간호" },
+          { id: "n07", name: "도뇨관리" },
+          { id: "n08", name: "장루간호" },
+          { id: "n09", name: "투석간호" }
+        ]
+      },
+      {
+        key: "rehab", name: "재활", title: "⑤ 재활",
+        desc: "조사원 앞에서 직접 움직여 보게 한 뒤 표시하는 항목입니다. (운동장애 4부위 + 관절제한 6관절 · 10항목)",
+        seg: "move",
+        items: [
+          { id: "r01", name: "우측 상지", seg: "move", group: "운동장애 정도 (사지 4부위 · 없음 1점 / 불완전 2점 / 완전 3점)" },
+          { id: "r02", name: "좌측 상지", seg: "move" },
+          { id: "r03", name: "우측 하지", seg: "move" },
+          { id: "r04", name: "좌측 하지", seg: "move" },
+          { id: "r05", name: "어깨관절", seg: "joint", group: "관절제한 정도 (관절 6부위 · 제한없음 1점 / 한쪽 제한 2점 / 양쪽 제한 3점)" },
+          { id: "r06", name: "팔꿈치관절", seg: "joint" },
+          { id: "r07", name: "손목 및 수지관절", seg: "joint" },
+          { id: "r08", name: "고관절", seg: "joint" },
+          { id: "r09", name: "무릎관절", seg: "joint" },
+          { id: "r10", name: "발목관절", seg: "joint" }
+        ]
+      }
+    ];
+
+    /* 공식 「영역별 100점 득점 환산표」 — 고시 제2조 제2호 (원점수 → 100점 환산점수) */
+    var CONV = {
+      body: { min: 12, max: 36, vals: [0.00, 13.19, 22.24, 28.04, 32.38, 35.92, 38.96, 41.68, 44.18, 46.52, 48.76, 50.93, 53.06, 55.17, 57.30, 59.46, 61.71, 64.06, 66.59, 69.36, 72.50, 76.22, 81.02, 88.40, 100.00] },
+      cog: { min: 0, max: 7, vals: [0.00, 19.71, 33.81, 44.61, 54.78, 65.71, 80.06, 100.00] },
+      beh: { min: 0, max: 14, vals: [0.00, 15.58, 25.55, 32.10, 37.29, 41.80, 45.95, 49.94, 53.93, 58.08, 62.59, 67.80, 74.37, 84.01, 100.00] },
+      nurse: { min: 0, max: 9, vals: [0.00, 19.84, 36.90, 47.84, 55.81, 62.53, 68.98, 76.11, 85.86, 100.00] },
+      rehab: { min: 10, max: 30, vals: [0.00, 11.51, 19.43, 24.72, 28.93, 32.62, 36.06, 39.46, 42.96, 46.59, 50.72, 54.97, 59.20, 63.19, 66.93, 70.53, 74.16, 78.07, 82.75, 89.57, 100.00] }
+    };
+    /* 수형분석도를 단순화한 가중치 (최대 합 1.25 → 125점) */
+    var WEIGHTS = { body: 0.90, cog: 0.10, beh: 0.03, nurse: 0.10, rehab: 0.12 };
+    var BAND = 4;
+    var MAX_SCORE = 125;
+
+    var GRADES = {
+      g1: { label: "1등급", desc: "일상생활에서 전적으로 다른 사람의 도움이 필요한 상태 (장기요양인정점수 95점 이상)", limit: 2512900, use: "재가급여와 시설급여를 모두 이용할 수 있습니다." },
+      g2: { label: "2등급", desc: "일상생활에서 상당 부분 다른 사람의 도움이 필요한 상태 (75점 이상 95점 미만)", limit: 2331200, use: "재가급여와 시설급여를 모두 이용할 수 있습니다." },
+      g3: { label: "3등급", desc: "일상생활에서 부분적으로 다른 사람의 도움이 필요한 상태 (60점 이상 75점 미만)", limit: 1528200, use: "재가급여를 이용할 수 있습니다. 시설급여는 등급판정위원회에서 필요하다고 인정한 경우 이용할 수 있습니다." },
+      g4: { label: "4등급", desc: "일상생활에서 일정 부분 다른 사람의 도움이 필요한 상태 (51점 이상 60점 미만)", limit: 1409700, use: "재가급여를 이용할 수 있습니다. 시설급여는 등급판정위원회에서 필요하다고 인정한 경우 이용할 수 있습니다." },
+      g5: { label: "5등급", desc: "치매(노인성 질병) 환자로서 장기요양인정점수 45점 이상 51점 미만", limit: 1208900, use: "재가급여를 이용할 수 있습니다. 5등급 방문요양은 인지활동형 방문요양·종일 방문요양 등 일부만 가능합니다." },
+      cog: { label: "인지지원등급", long: true, desc: "치매(노인성 질병) 환자로서 장기요양인정점수 45점 미만", limit: 676320, use: "주·야간보호(치매전담실 포함), 가족휴가제 단기보호·종일 방문요양, 기타재가급여만 이용할 수 있습니다." },
+      none: { label: "등급 외", none: true, desc: "장기요양인정점수 51점 미만으로, 치매 진단이 없으면 4등급 이상에 해당하지 않습니다.", limit: 0, use: "등급 판정을 받지 못하면 장기요양보험 급여(재가급여·복지용구)를 받을 수 없습니다." }
+    };
+    var COPAY = {
+      g15: { rate: 0.15, pct: "15%", label: "일반 15%" },
+      g9: { rate: 0.09, pct: "9%", label: "감경 40% (본인부담 9%)" },
+      g6: { rate: 0.06, pct: "6%", label: "감경 60% (본인부담 6%)" },
+      g0: { rate: 0, pct: "0%", label: "기초생활수급자 (본인부담 0%)" }
+    };
+    var GOODS_LIMIT = 1600000;
+
+    /* ---------- 상태 ---------- */
+    var meta = {};
+    var state = {};
+    AREAS.forEach(function (area) {
+      area.items.forEach(function (it) {
+        var segKey = it.seg || area.seg;
+        var def = SEGS[segKey][0].v;
+        meta[it.id] = { area: area.key, seg: segKey, def: def };
+        state[it.id] = def;
+      });
+    });
+    var opts = { dementia: "no", copay: "g15" };
+    var revealed = false;
+
+    /* ---------- DOM ---------- */
+    var tabs = $all(".grade-tab", root);
+    var panels = $all(".grade-panel", root);
+    var tablist = $(".grade-tabs", root);
+    var progressLabel = $("#gradeProgressLabel");
+    var progressFill = $("#gradeProgressFill");
+    var result = $("#gradeResult");
+    var resTitle = $("#gradeResultTitle");
+    var resBadge = $(".grade-verdict__badge", result);
+    var resGrade = $("#gradeResGrade");
+    var resBand = $("#gradeResBand");
+    var resDesc = $("#gradeResDesc");
+    var resNotes = $("#gradeResNotes");
+    var resLimit = $("#gradeResLimit");
+    var resLimitMeta = $("#gradeResLimitMeta");
+    var resCopay = $("#gradeResCopay");
+    var resCopayMeta = $("#gradeResCopayMeta");
+    var resGoods = $("#gradeResGoods");
+    var resGoodsMeta = $("#gradeResGoodsMeta");
+    var resUse = $("#gradeResUse");
+    var resDomains = $("#gradeResDomains");
+    var calcBtn = $("#gradeCalcBtn");
+    var resetBtn = $("#gradeResetBtn");
+    var dementiaBox = $("#gradeDementia");
+    var copayBox = $("#gradeCopay");
+
+    function won(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "원"; }
+    function copayAmount(amount, rate) { return Math.floor(amount * rate / 10) * 10; }
+
+    /* ---------- 패널 그리기 ---------- */
+    function segHtml(segKey, label) {
+      var seg = SEGS[segKey];
+      var btns = seg.map(function (o, i) {
+        return '<button type="button" data-v="' + o.v + '"' + (i === 0 ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o.label + '</button>';
+      }).join("");
+      return '<div class="seg seg--' + seg.length + '" role="group" aria-label="' + escAttr(label) + '">' + btns + '</div>';
+    }
+
+    function renderPanels() {
+      AREAS.forEach(function (area) {
+        var panel = $("#gradePanel-" + area.key, root);
+        if (!panel) { return; }
+        var html = '<div class="grade-panel__head"><h2 class="grade-panel__title">' + area.title + '</h2><p class="grade-panel__desc">' + area.desc + '</p></div><div class="grade-items">';
+        var group = null;
+        area.items.forEach(function (it) {
+          if (it.group && it.group !== group) {
+            group = it.group;
+            html += '<h3 class="grade-group-title">' + group + '</h3>';
+          }
+          var segKey = it.seg || area.seg;
+          html += '<div class="grade-item" data-item="' + it.id + '">' +
+            '<div class="grade-item__label"><span class="grade-item__name">' + escAttr(it.name) + '</span>' +
+            (it.hint ? '<span class="grade-item__hint">' + escAttr(it.hint) + '</span>' : '') +
+            '</div>' + segHtml(segKey, it.name) + '</div>';
+        });
+        html += '</div>';
+        panel.innerHTML = html;
+      });
+    }
+
+    function syncItem(id) {
+      var row = $('.grade-item[data-item="' + id + '"]', root);
+      if (!row) { return; }
+      var val = state[id];
+      $all(".seg button", row).forEach(function (b) {
+        var on = parseInt(b.getAttribute("data-v"), 10) === val;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      row.classList.toggle("is-marked", val !== meta[id].def);
+    }
+
+    function syncAllItems() {
+      Object.keys(meta).forEach(syncItem);
+    }
+
+    function countArea(areaKey) {
+      var n = 0;
+      Object.keys(meta).forEach(function (id) {
+        if (meta[id].area === areaKey && state[id] !== meta[id].def) { n += 1; }
+      });
+      return n;
+    }
+
+    function totalMarked() {
+      var n = 0;
+      Object.keys(meta).forEach(function (id) { if (state[id] !== meta[id].def) { n += 1; } });
+      return n;
+    }
+
+    function updateCounts() {
+      var total = Object.keys(meta).length;
+      var m = totalMarked();
+      if (progressLabel) { progressLabel.textContent = "표시된 항목 " + m + " / " + total; }
+      if (progressFill) { progressFill.style.width = Math.round(m / total * 100) + "%"; }
+      AREAS.forEach(function (area) {
+        var badge = $('[data-area-count="' + area.key + '"]', root);
+        if (!badge) { return; }
+        var n = countArea(area.key);
+        badge.textContent = String(n);
+        badge.classList.toggle("is-zero", n === 0);
+      });
+    }
+
+    /* ---------- 탭 ---------- */
+    function activateTab(key) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute("data-area") === key;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("tabindex", on ? "0" : "-1");
+      });
+      panels.forEach(function (p) {
+        p.hidden = p.getAttribute("data-area") !== key;
+      });
+    }
+
+    tabs.forEach(function (tab) {
+      on(tab, "click", function () { activateTab(tab.getAttribute("data-area")); });
+    });
+    on(tablist, "keydown", function (e) {
+      var idx = tabs.indexOf(doc.activeElement);
+      if (idx < 0) { return; }
+      var next = -1;
+      if (e.key === "ArrowRight") { next = (idx + 1) % tabs.length; }
+      else if (e.key === "ArrowLeft") { next = (idx - 1 + tabs.length) % tabs.length; }
+      else if (e.key === "Home") { next = 0; }
+      else if (e.key === "End") { next = tabs.length - 1; }
+      if (next < 0) { return; }
+      e.preventDefault();
+      activateTab(tabs[next].getAttribute("data-area"));
+      tabs[next].focus();
+    });
+
+    /* ---------- 항목 선택 ---------- */
+    on($("#gradePanels", root), "click", function (e) {
+      var btn = e.target instanceof Element ? e.target.closest(".seg button") : null;
+      if (!btn) { return; }
+      var row = btn.closest(".grade-item");
+      if (!row) { return; }
+      var id = row.getAttribute("data-item");
+      if (!meta[id]) { return; }
+      state[id] = parseInt(btn.getAttribute("data-v"), 10);
+      syncItem(id);
+      updateCounts();
+      if (revealed) { renderResult(); }
+    });
+
+    function bindSeg(box, key) {
+      on(box, "click", function (e) {
+        var btn = e.target instanceof Element ? e.target.closest("button[data-v]") : null;
+        if (!btn) { return; }
+        opts[key] = btn.getAttribute("data-v");
+        $all("button[data-v]", box).forEach(function (b) {
+          var onB = b === btn;
+          b.classList.toggle("is-on", onB);
+          b.setAttribute("aria-pressed", onB ? "true" : "false");
+        });
+        if (revealed) { renderResult(); }
+      });
+    }
+    bindSeg(dementiaBox, "dementia");
+    bindSeg(copayBox, "copay");
+
+    /* ---------- 점수 계산 ---------- */
+    function computeScore() {
+      var raw = { body: 0, cog: 0, beh: 0, nurse: 0, rehab: 0 };
+      Object.keys(meta).forEach(function (id) { raw[meta[id].area] += state[id]; });
+      var conv = {};
+      Object.keys(CONV).forEach(function (k) {
+        var idx = raw[k] - CONV[k].min;
+        if (idx < 0) { idx = 0; }
+        if (idx >= CONV[k].vals.length) { idx = CONV[k].vals.length - 1; }
+        conv[k] = CONV[k].vals[idx];
+      });
+      var score = 0;
+      Object.keys(WEIGHTS).forEach(function (k) { score += conv[k] * WEIGHTS[k]; });
+      return { raw: raw, conv: conv, score: score };
+    }
+
+    function gradeKeyAt(score, dementia) {
+      if (score >= 95) { return "g1"; }
+      if (score >= 75) { return "g2"; }
+      if (score >= 60) { return "g3"; }
+      if (score >= 51) { return "g4"; }
+      if (score >= 45) { return dementia ? "g5" : "none"; }
+      return dementia ? "cog" : "none";
+    }
+
+    var AREA_LABELS = { body: "신체기능", cog: "인지기능", beh: "행동변화", nurse: "간호처치", rehab: "재활" };
+
+    function renderResult() {
+      var marked = totalMarked();
+      var calc = computeScore();
+      var s1 = Math.round(calc.score * 10) / 10;
+      var dementia = opts.dementia === "yes";
+      var copay = COPAY[opts.copay] || COPAY.g15;
+      var key = gradeKeyAt(s1, dementia);
+      var g = GRADES[key];
+      var low = Math.max(0, Math.round(s1 - BAND));
+      var high = Math.min(MAX_SCORE, Math.round(s1 + BAND));
+      if (low > high) { low = high; }
+
+      resGrade.textContent = g.label;
+      resBadge.classList.toggle("is-long", !!g.long);
+      resBadge.classList.toggle("is-none", !!g.none);
+      resBand.innerHTML = "예상 인정점수 대역 " + low + "~" + high + "점<small>중심 추정 " + s1.toFixed(1) + "점</small>";
+      resDesc.textContent = g.desc;
+
+      /* 안내 문구 */
+      var notes = [];
+      if (marked === 0) {
+        notes.push('<div class="grade-note grade-note--warn"><span><b>아직 표시한 항목이 없습니다.</b> 처음 상태(모두 완전자립·증상 없음)로는 장기요양등급에 해당하지 않습니다. 도움이 필요한 항목을 선택하면 결과가 바로 바뀝니다.</span></div>');
+      }
+      var kLow = gradeKeyAt(low, dementia);
+      var kHigh = gradeKeyAt(high, dementia);
+      if (marked > 0 && kLow !== kHigh) {
+        notes.push('<div class="grade-note grade-note--warn"><span><b>등급 경계에 걸쳐 있습니다.</b> 예상 점수 대역(' + low + '~' + high + '점)이 등급 경계를 넘어 <b>' +
+          GRADES[kHigh].label + ' 또는 ' + GRADES[kLow].label + '</b>이 될 수 있습니다. 실제 판정은 공단 방문조사 결과에 따라 정해집니다.</span></div>');
+      }
+      if (dementia && s1 < 75) {
+        var corr = s1 < 45 ? 45 : (s1 < 51 ? 51 : (s1 < 60 ? 60 : 75));
+        var ck = gradeKeyAt(corr, true);
+        notes.push('<div class="grade-note grade-note--info"><span><b>치매 보정 가능성.</b> 75점 미만이면서 치매 소견이 있고 일상생활 자립도(치매노인)가 불완전자립·부분의존·완전의존이면, 공단은 회귀모형 값이 0.5 이상일 때 한 단계 위 등급의 최저점수로 보정합니다. 보정 대상이 되면 예상 점수 <b>' +
+          corr + '점 · ' + GRADES[ck].label + '</b>입니다. 회귀모형 값은 본 계산기로 판단할 수 없어 보정 전후 등급을 함께 안내합니다.</span></div>');
+      }
+      if (!dementia && s1 < 51 && marked > 0) {
+        notes.push('<div class="grade-note grade-note--info"><span><b>치매 진단이 있다면?</b> 5등급(45점 이상 51점 미만)과 인지지원등급(45점 미만)은 노인성 질병에 해당하는 치매 환자만 받을 수 있습니다. 치매 진단이 있으면 위에서 <b>‘치매 진단 있음’</b>을 선택해 결과를 다시 확인해 보세요.</span></div>');
+      }
+      if (g.limit > 0 && s1 >= 60 && s1 < 95) {
+        notes.push('<div class="grade-note"><span><b>주·야간보호를 많이 이용하는 경우</b> 월 15일 이상(1일 8시간 이상) 이용하면 ' + (s1 >= 75 ? '1·2등급은 월 한도액의 10%' : '3~5등급은 월 한도액의 20%') + ' 범위에서 한도를 추가 산정할 수 있습니다.</span></div>');
+      }
+      resNotes.innerHTML = notes.join("");
+
+      /* 급여·본인부담금 */
+      if (g.limit > 0) {
+        resLimit.textContent = won(g.limit);
+        resLimit.classList.remove("is-dash");
+        resLimitMeta.textContent = "2026년 1.1. 기준 · 방문요양·방문목욕·방문간호·주·야간보호·단기보호 한도 (복지용구 제외)";
+        var cAmt = copayAmount(g.limit, copay.rate);
+        resCopay.textContent = won(cAmt);
+        resCopay.classList.remove("is-dash");
+        resCopayMeta.textContent = copay.rate === 0
+          ? "기초생활수급자·의료급여수급권자 본인부담 0원"
+          : copay.label + " 적용 — 월 한도액을 모두 사용할 때 " + copay.pct + " 기준";
+        resGoods.textContent = "연 " + won(GOODS_LIMIT);
+        resGoods.classList.remove("is-dash");
+        resGoodsMeta.textContent = "본인부담 " + copay.pct + " 기준 최대 " + won(copayAmount(GOODS_LIMIT, copay.rate)) + " · 전동침대·휠체어·욕창예방매트리스 등";
+        resUse.innerHTML = "<b>이용 가능 급여</b> — " + g.use + " 주·야간보호를 월 15일 이상(1일 8시간 이상) 이용하면 등급에 따라 한도액이 일부 증액되며, 월 한도액을 초과한 부분은 전액 본인부담입니다.";
+      } else {
+        resLimit.textContent = "—";
+        resLimit.classList.add("is-dash");
+        resLimitMeta.textContent = "등급 외에는 재가급여 월 한도액이 없습니다.";
+        resCopay.textContent = "—";
+        resCopay.classList.add("is-dash");
+        resCopayMeta.textContent = "등급 판정을 받으면 위 한도와 본인부담률이 적용됩니다.";
+        resGoods.textContent = "—";
+        resGoods.classList.add("is-dash");
+        resGoodsMeta.textContent = "등급 외에는 복지용구 급여를 받을 수 없습니다.";
+        resUse.innerHTML = "<b>이용 가능 급여</b> — " + g.use;
+      }
+
+      /* 영역별 점수 */
+      var rows = "";
+      ["body", "cog", "beh", "nurse", "rehab"].forEach(function (k) {
+        rows += "<tr><td>" + AREA_LABELS[k] + "</td><td class=\"num\">" + calc.raw[k] + "점</td><td class=\"num\">" +
+          calc.conv[k].toFixed(2) + "점</td><td class=\"num\">× " + WEIGHTS[k].toFixed(2) + "</td></tr>";
+      });
+      resDomains.innerHTML = rows;
+    }
+
+    /* ---------- 결과 보기 / 다시 계산 ---------- */
+    function revealResult() {
+      if (!revealed) {
+        revealed = true;
+        result.hidden = false;
+      }
+      renderResult();
+      if (typeof result.scrollIntoView === "function") {
+        try { result.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); } catch (err) {}
+      }
+      if (resTitle && typeof resTitle.focus === "function") {
+        window.setTimeout(function () { try { resTitle.focus({ preventScroll: true }); } catch (err) {} }, reduceMotion ? 0 : 300);
+      }
+    }
+
+    on(calcBtn, "click", revealResult);
+
+    on(resetBtn, "click", function () {
+      Object.keys(meta).forEach(function (id) { state[id] = meta[id].def; });
+      opts.dementia = "no";
+      opts.copay = "g15";
+      syncAllItems();
+      [dementiaBox, copayBox].forEach(function (box) {
+        $all("button[data-v]", box).forEach(function (b, i) {
+          b.classList.toggle("is-on", i === 0);
+          b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        });
+      });
+      updateCounts();
+      revealed = false;
+      result.hidden = true;
+      activateTab("body");
+      if (typeof root.scrollIntoView === "function") {
+        try { root.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); } catch (err) {}
+      }
+      if (tabs[0] && typeof tabs[0].focus === "function") {
+        window.setTimeout(function () { try { tabs[0].focus({ preventScroll: true }); } catch (err) {} }, reduceMotion ? 0 : 300);
+      }
+    });
+
+    renderPanels();
+    updateCounts();
+    activateTab("body");
+  })();
+
 })();
