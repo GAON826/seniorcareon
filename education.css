@@ -1,0 +1,43 @@
+/* =========================================================
+   교육원 찾기 (education.html) — 실제 공공데이터 목록
+   styles.css 의 edu-card / fac-notice / fac-pager / fac-source 스타일을
+   그대로 쓰고, 이 페이지에만 필요한 부분만 덧붙입니다.
+   (다른 서브에이전트의 styles.css 수정과 충돌하지 않도록 별도 파일로 분리)
+   ========================================================= */
+
+.edu-badge--care { color: var(--primary); background: var(--primary-soft); border-color: var(--primary-line); }
+.edu-badge--nurse { color: #245c3c; background: #eef7f1; border-color: #cfe3d6; }
+.edu-tag {
+  font-size: 12.5px; font-weight: 700; color: var(--primary-mid);
+  background: #fff; border: 1px solid var(--primary-line);
+  border-radius: 3px; padding: 1px 7px; white-space: nowrap;
+}
+
+.edu-card h3 { word-break: keep-all; }
+.edu-card p.edu-org { margin-bottom: 6px; }
+.edu-list { margin-bottom: 10px; }
+.edu-list li { overflow-wrap: anywhere; }
+.edu-k {
+  display: inline-block; min-width: 42px; margin-right: 5px;
+  color: var(--muted); font-weight: 600; font-size: 13.5px;
+}
+.edu-list li a { color: var(--primary-mid); word-break: break-all; }
+.edu-src {
+  margin: 0 0 10px; padding-top: 8px; border-top: 1px dashed var(--line-soft);
+  font-size: 12px; line-height: 1.45; color: var(--muted-light); word-break: keep-all;
+}
+
+.edu-list--empty { display: none; }
+
+/* 필터 바: 시·도 → 시·군·구 select 가 좁은 화면에서도 한 줄에 들어가도록 */
+#eduSido, #eduSigungu { max-width: 100%; min-width: 0; }
+@media (max-width: 600px) {
+  #eduSido, #eduSigungu { flex: 1 1 calc(50% - 4px); }
+  #eduQuery { flex: 1 1 100%; }
+  .edu-card { padding: 13px 13px; }
+  .edu-src { font-size: 11.5px; }
+}
+
+/* 상단 안내의 데이터 현황 숫자 */
+.fac-notice .edu-stats { display: block; margin-top: 4px; color: #3d4b60; }
+.fac-notice .edu-stats b { color: var(--primary); }
