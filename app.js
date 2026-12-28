@@ -893,7 +893,7 @@
 
     function loadSidoFile(code) {
       if (facCache[code]) { return Promise.resolve(facCache[code]); }
-      return fetch(DATA_BASE + code + ".json", { cache: "force-cache" })
+      return fetch(DATA_BASE + code + ".json")
         .then(function (r) {
           if (!r.ok) { throw new Error("HTTP " + r.status); }
           return r.json();
@@ -1201,7 +1201,7 @@
       facLoad();
     }
 
-    fetch(DATA_BASE + "index.json", { cache: "force-cache" })
+    fetch(DATA_BASE + "index.json")
       .then(function (r) {
         if (!r.ok) { throw new Error("HTTP " + r.status); }
         return r.json();
