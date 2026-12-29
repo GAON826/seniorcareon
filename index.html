@@ -144,14 +144,14 @@
 
   /* ===== Header ===== */
   .site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-  .header-inner{display:flex;align-items:center;gap:26px;height:80px}
+  .header-inner{display:flex;align-items:center;gap:18px;height:80px}
   .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
   .brand-logo{height:48px;width:auto;display:block;flex-shrink:0}
   .brand-text{display:block}
-  .brand-name{display:block;font-size:21px;font-weight:800;color:var(--ink);letter-spacing:-0.025em;line-height:1.12}
+  .brand-name{display:block;font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-0.025em;line-height:1.12}
   .brand-sub{display:block;font-size:8.5px;font-weight:700;letter-spacing:.19em;color:#8497AE;margin-top:3px}
-  .nav{display:flex;align-items:center;gap:4px;flex:1;justify-content:center}
-  .nav a{padding:10px 17px;font-size:16px;font-weight:700;color:#2E4258;text-decoration:none;border-radius:10px;white-space:nowrap;transition:background .15s,color .15s}
+  .nav{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;min-width:0}
+  .nav a{padding:10px 12px;font-size:15.5px;font-weight:700;color:#2E4258;text-decoration:none;border-radius:10px;white-space:nowrap;transition:background .15s,color .15s}
   .nav a:hover{color:var(--navy-500);background:#F0F6FC}
   .nav a:focus-visible,.btn-cta:focus-visible,.chip:focus-visible,.search-btn:focus-visible,.menu-btn:focus-visible{outline:3px solid rgba(44,95,158,.35);outline-offset:2px}
   .btn-cta{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;text-decoration:none;font-size:14.5px;font-weight:800;padding:11px 18px;border-radius:12px;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(27,54,93,.55);transition:background .15s,transform .15s}
@@ -164,6 +164,7 @@
   .mobile-menu nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .mobile-menu nav a{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:700;color:#2E4258}
   .mobile-menu nav a:hover{background:#F0F6FC}
+  .mobile-menu nav a:last-child:nth-child(odd){grid-column:1/-1}
   .mobile-menu .btn-cta{display:flex;justify-content:center;margin-top:12px;padding:13px 18px}
   .mobile-auth{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .mobile-auth + .btn-cta{margin-top:8px}
@@ -231,6 +232,12 @@
   .tile-desc{font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:2px}
   .tile-arrow{position:absolute;top:16px;right:16px;font-size:15px;font-weight:800;color:#A3B8D0;transition:color .18s,transform .18s}
   .tile:hover .tile-arrow{color:var(--navy-500);transform:translateX(2px)}
+  .tile--wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:13px 38px 13px 16px}
+  .tile--wide .tile-emoji{margin-bottom:0;width:40px;height:40px;font-size:20px;border-radius:11px;background:var(--blue-soft)}
+  .tile--wide .tile-body{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+  .tile--wide .tile-label{margin-top:0;font-size:14px}
+  .tile--wide .tile-desc{margin-top:0;font-size:12px}
+  .tile--wide .tile-val--wide{font-size:21px;flex-shrink:0}
   .panel-foot{margin-top:12px;padding:10px 14px;border-radius:13px;background:#F4F8FD;color:#5B7597;font-size:12.5px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
 
   /* ===== Stats bar ===== */
@@ -440,13 +447,29 @@
 
   /* ===== Responsive ===== */
   @media (max-width:1280px){
-    .header-inner{gap:16px}
-    .nav a{padding:10px 12px;font-size:15px}
+    .header-inner{gap:14px}
+    .brand-name{font-size:19px}
+    .nav a{padding:10px 9px;font-size:14.5px}
     .header-actions{gap:8px}
-    .btn-login{padding:0 11px;font-size:13px;height:40px}
-    .btn-cta{padding:10px 14px;font-size:13.5px}
+    .btn-login{padding:0 10px;font-size:12.5px;height:40px}
+    .btn-cta{padding:10px 12px;font-size:13px}
   }
-  @media (max-width:1080px){
+  /* 1080~1160px: 5대 메뉴가 한 줄에 들어가도록 헤더 요소를 한 단계 더 조입니다 */
+  @media (max-width:1160px){
+    .header-inner{gap:10px}
+    .brand{gap:8px}
+    .brand-logo{height:40px}
+    .brand-name{font-size:17px}
+    .brand-sub{font-size:7.5px;letter-spacing:.15em}
+    .nav{gap:0}
+    .nav a{padding:10px 7px;font-size:13.5px}
+    .header-actions{gap:6px}
+    .auth-btns{gap:4px}
+    .btn-login{padding:0 8px;font-size:12px;height:38px}
+    .btn-cta{padding:9px 10px;font-size:12px;gap:4px}
+    .btn-cta .cta-ico{font-size:12px}
+  }
+  @media (max-width:1079px){
     .nav{display:none}
     .header-inner{justify-content:space-between}
     .header-actions{display:none}
@@ -487,6 +510,9 @@
     .hero-panel{padding:16px;border-radius:22px}
     .panel-head{flex-wrap:wrap;gap:6px}
     .tile{padding:14px 13px}
+    .tile--wide{padding:11px 36px 11px 13px}
+    .tile--wide .tile-emoji{width:36px;height:36px;font-size:18px}
+    .tile--wide .tile-val--wide{font-size:18px}
     .tile-emoji{width:40px;height:40px;font-size:21px;border-radius:11px;margin-bottom:6px}
     .tile-val{font-size:23px}
     .tile-val small{font-size:12.5px}
@@ -583,10 +609,11 @@
     </a>
 
     <nav class="nav" aria-label="주요 메뉴">
-      <a href="jobs.html">채용관</a>
-      <a href="parttime.html">알바전용관</a>
-      <a href="transfer.html">양도양수</a>
-      <a href="education.html?kind=care">요양보호사 교육원</a>
+      <a href="jobs.html" data-nav="jobs">채용관</a>
+      <a href="jobs.html?cat=doctor" data-nav="doctor">계약의사·방문진료</a>
+      <a href="parttime.html" data-nav="parttime">알바전용관</a>
+      <a href="transfer.html" data-nav="transfer">양도양수</a>
+      <a href="education.html?kind=care" data-nav="education">요양보호사 교육원</a>
     </nav>
 
     <div class="header-actions">
@@ -605,6 +632,7 @@
   <div class="mobile-menu" id="mobileMenu">
     <nav aria-label="모바일 메뉴">
       <a href="jobs.html"><span aria-hidden="true">💼</span>채용관</a>
+      <a href="jobs.html?cat=doctor"><span aria-hidden="true">🩺</span>계약의사·방문진료</a>
       <a href="parttime.html"><span aria-hidden="true">⏰</span>알바전용관</a>
       <a href="transfer.html"><span aria-hidden="true">🤝</span>양도양수</a>
       <a href="education.html?kind=care"><span aria-hidden="true">🏫</span>요양보호사 교육원</a>
@@ -632,6 +660,7 @@
             <label for="qService"><span aria-hidden="true">🔍</span>무엇을 찾으세요?</label>
             <select id="qService" name="service">
               <option value="jobs">💼 채용관 — 채용 공고</option>
+              <option value="doctor">🩺 계약의사·방문진료 — 촉탁의·방문진료 공고</option>
               <option value="parttime">⏰ 알바전용관 — 단기·파트타임</option>
               <option value="transfer">🤝 양도양수 — 센터·매물</option>
               <option value="education">🏫 요양보호사 교육원</option>
@@ -668,6 +697,7 @@
 
         <div class="quick-row">
           <span class="quick-label">인기 검색</span>
+          <a class="chip" href="jobs.html?cat=doctor"><span aria-hidden="true">🩺</span>계약의사·방문진료</a>
           <a class="chip" href="jobs.html?cat=welfare"><span aria-hidden="true">🛒</span>복지용구 채용</a>
           <a class="chip" href="jobs.html?cat=visit"><span aria-hidden="true">🏠</span>방문요양</a>
           <a class="chip" href="jobs.html?cat=rehab"><span aria-hidden="true">🦵</span>방문재활</a>
@@ -676,10 +706,10 @@
         <p class="hero-note">※ 게시된 공고·매물은 화면 구성을 위한 [예시]입니다. 교육원 정보는 공공데이터 기준입니다.</p>
       </div>
 
-      <aside class="hero-panel" aria-label="4대 핵심 메뉴 요약">
+      <aside class="hero-panel" aria-label="5대 메뉴 요약">
         <div class="panel-head">
           <span class="panel-title"><span aria-hidden="true">📊</span>한눈에 보는 시니어케어온</span>
-          <span class="panel-tag">4대 핵심 메뉴</span>
+          <span class="panel-tag">5대 메뉴</span>
         </div>
         <div class="tile-grid">
           <a class="tile" href="jobs.html">
@@ -687,6 +717,13 @@
             <span class="tile-val">10<small>개 직종</small></span>
             <span class="tile-label">채용관</span>
             <span class="tile-desc">복지용구 채용 신설 · 통합돌봄·방문요양·방문재활 등 26건</span>
+            <span class="tile-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="tile" href="jobs.html?cat=doctor">
+            <span class="tile-emoji" aria-hidden="true">🩺</span>
+            <span class="tile-val">4<small>건 공고</small></span>
+            <span class="tile-label">계약의사·방문진료</span>
+            <span class="tile-desc">촉탁의 월 2~4회 · 채용관 2건 + 알바 2건</span>
             <span class="tile-arrow" aria-hidden="true">→</span>
           </a>
           <a class="tile" href="parttime.html">
@@ -703,11 +740,13 @@
             <span class="tile-desc">주야간보호·방문요양·송영차량·집기 매물</span>
             <span class="tile-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="tile" href="education.html?kind=care">
+          <a class="tile tile--wide" href="education.html?kind=care">
             <span class="tile-emoji" aria-hidden="true">🏫</span>
-            <span class="tile-val">1,443<small>곳</small></span>
-            <span class="tile-label">요양보호사 교육원</span>
-            <span class="tile-desc">전국 요양보호사 교육원 · 공공데이터 기준</span>
+            <span class="tile-body">
+              <span class="tile-label">요양보호사 교육원</span>
+              <span class="tile-desc">전국 요양보호사 교육원 · 공공데이터 기준</span>
+            </span>
+            <span class="tile-val tile-val--wide">1,443<small>곳</small></span>
             <span class="tile-arrow" aria-hidden="true">→</span>
           </a>
         </div>
@@ -1149,6 +1188,7 @@
     </div>
     <nav class="foot-links" aria-label="하단 링크">
       <a href="jobs.html">채용관</a>
+      <a href="jobs.html?cat=doctor">계약의사·방문진료</a>
       <a href="parttime.html">알바전용관</a>
       <a href="transfer.html">양도양수</a>
       <a href="education.html?kind=care">요양보호사 교육원</a>
@@ -1331,6 +1371,7 @@
       var reg = encodeURIComponent(sido);
       var url = "";
       if (svc === "jobs") url = sido ? "jobs.html?region=" + reg : "jobs.html";
+      else if (svc === "doctor") url = sido ? "jobs.html?cat=doctor&region=" + reg : "jobs.html?cat=doctor";
       else if (svc === "parttime") url = sido ? "parttime.html?region=" + reg : "parttime.html";
       else if (svc === "transfer") url = sido ? "transfer.html?region=" + reg : "transfer.html";
       else if (svc === "education") url = "education.html?kind=care" + (sido ? "&region=" + reg : "");

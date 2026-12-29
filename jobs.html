@@ -33,6 +33,25 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="v2-chrome.css">
 <link rel="stylesheet" href="premium.css">
+<style>
+  /* ===== 계약의사·방문진료 전용 배너 (jobs.html?cat=doctor) ===== */
+  .doctor-banner{display:flex;align-items:flex-start;gap:16px;margin:0 0 18px;padding:18px 20px;border:1.5px solid #b9d0ec;border-left:6px solid var(--primary);border-radius:10px;background:linear-gradient(90deg,#eef5fd 0%,#f7fbff 100%)}
+  .doctor-banner__ico{flex:none;width:48px;height:48px;border-radius:14px;background:#fff;border:1px solid #d5e2f6;display:grid;place-items:center;font-size:24px;line-height:1}
+  .doctor-banner__body{flex:1;min-width:0}
+  .doctor-banner__eyebrow{display:inline-block;margin:0 0 5px;padding:3px 10px;border-radius:999px;background:var(--primary);color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em}
+  .doctor-banner__title{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.03em;color:#101a2b;line-height:1.35}
+  .doctor-banner__desc{margin:0;font-size:14.5px;line-height:1.65;color:#3a4d66}
+  .doctor-banner__points{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .doctor-banner__points li{font-size:13px;font-weight:700;color:#16407d;background:#fff;border:1px solid #d5e2f6;border-radius:999px;padding:4px 11px}
+  .doctor-banner__link{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;padding:10px 15px;border-radius:8px;background:var(--primary);color:#fff;font-size:13.5px;font-weight:800;white-space:nowrap;text-decoration:none}
+  .doctor-banner__link:hover{background:var(--primary-dark);text-decoration:none}
+  @media (max-width:760px){
+    .doctor-banner{flex-wrap:wrap;padding:14px 14px 16px;gap:12px}
+    .doctor-banner__ico{width:40px;height:40px;font-size:20px;border-radius:12px}
+    .doctor-banner__title{font-size:18px}
+    .doctor-banner__link{width:100%;justify-content:center}
+  }
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -119,10 +138,11 @@
     </a>
 
     <nav class="nav" aria-label="주요 메뉴">
-      <a href="jobs.html" aria-current="page">채용관</a>
-      <a href="parttime.html">알바전용관</a>
-      <a href="transfer.html">양도양수</a>
-      <a href="education.html?kind=care">요양보호사 교육원</a>
+      <a href="jobs.html" data-nav="jobs" aria-current="page">채용관</a>
+      <a href="jobs.html?cat=doctor" data-nav="doctor">계약의사·방문진료</a>
+      <a href="parttime.html" data-nav="parttime">알바전용관</a>
+      <a href="transfer.html" data-nav="transfer">양도양수</a>
+      <a href="education.html?kind=care" data-nav="education">요양보호사 교육원</a>
     </nav>
 
     <div class="header-actions">
@@ -140,10 +160,11 @@
 
   <div class="mobile-menu" id="mobileMenu">
     <nav aria-label="모바일 메뉴">
-      <a href="jobs.html" aria-current="page"><span aria-hidden="true">💼</span>채용관</a>
-      <a href="parttime.html"><span aria-hidden="true">⏰</span>알바전용관</a>
-      <a href="transfer.html"><span aria-hidden="true">🤝</span>양도양수</a>
-      <a href="education.html?kind=care"><span aria-hidden="true">🏫</span>요양보호사 교육원</a>
+      <a href="jobs.html" data-nav="jobs" aria-current="page"><span aria-hidden="true">💼</span>채용관</a>
+      <a href="jobs.html?cat=doctor" data-nav="doctor"><span aria-hidden="true">🩺</span>계약의사·방문진료</a>
+      <a href="parttime.html" data-nav="parttime"><span aria-hidden="true">⏰</span>알바전용관</a>
+      <a href="transfer.html" data-nav="transfer"><span aria-hidden="true">🤝</span>양도양수</a>
+      <a href="education.html?kind=care" data-nav="education"><span aria-hidden="true">🏫</span>요양보호사 교육원</a>
     </nav>
     <div class="mobile-auth" role="group" aria-label="로그인">
       <button class="m-login m-login--personal" type="button" data-login-open="personal"><span aria-hidden="true">👤</span>개인 로그인</button>
@@ -152,6 +173,19 @@
     <a class="btn-cta" href="index.html#owner"><span class="cta-ico" aria-hidden="true">🏥</span>원장님 등록·광고</a>
   </div>
 </header>
+<script>
+  /* jobs.html?cat=doctor 이면 첫 페인트 전에 상단 메뉴 활성 상태를 '계약의사·방문진료'로 옮깁니다 */
+  (function () {
+    var cat = null;
+    try { cat = new URLSearchParams(window.location.search).get("cat"); } catch (e) {}
+    if (cat !== "doctor") { return; }
+    var links = document.querySelectorAll("#v2Header .nav a[data-nav], #v2Header .mobile-menu nav a[data-nav]");
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].getAttribute("data-nav") === "doctor") { links[i].setAttribute("aria-current", "page"); }
+      else { links[i].removeAttribute("aria-current"); }
+    }
+  })();
+</script>
 <div class="crumb-bar">
   <div class="wrap">
     <a href="index.html">홈</a>
@@ -174,10 +208,26 @@
       <p><b>[예시] 안내</b> — 이 페이지의 채용 공고는 화면 구조를 보여 드리기 위한 예시입니다. 실제 기관의 공고가 아니며 지원·문의 대상이 아닙니다.</p>
     </div>
 
-    <div class="guide-note">
+    <div class="guide-note" id="doctorGuideNote">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
       <p><b>계약의사(촉탁의) 안내</b> — 계약의사(현장 용어: 촉탁의)는 노인복지법상 정식 제도로, 의사가 협회 교육(3시간)을 이수한 뒤 시설장이 지역의사회 추천을 받아 지정·신고합니다(임기 1년). 영리를 목적으로 수급자를 소개·알선·유인하는 행위는 노인장기요양보험법 제35조제6항으로 금지되며, 시니어케어온은 진료·건강관리 목적의 채용 정보만 안내합니다.</p>
     </div>
+
+    <section class="doctor-banner" id="doctorBanner" aria-labelledby="doctorBannerTitle" hidden>
+      <div class="doctor-banner__ico" aria-hidden="true">🩺</div>
+      <div class="doctor-banner__body">
+        <p class="doctor-banner__eyebrow">계약의사·방문진료 전용</p>
+        <h2 class="doctor-banner__title" id="doctorBannerTitle">계약의사(촉탁의)·방문진료 공고만 모아 보여 드립니다</h2>
+        <p class="doctor-banner__desc">계약의사(현장 용어: 촉탁의)는 노인복지법상 정식 제도로, 의사가 협회 교육(3시간)을 이수한 뒤 시설장이 지역의사회 추천을 받아 지정·신고합니다(임기 1년). 영리를 목적으로 수급자를 소개·알선·유인하는 행위는 노인장기요양보험법 제35조제6항으로 금지되며, 시니어케어온은 진료·건강관리 목적의 채용 정보만 안내합니다.</p>
+        <ul class="doctor-banner__points">
+          <li>월 2~4회 · 회당 반나절</li>
+          <li>개원의·봉직의 겸직 가능</li>
+          <li>회당 20만 원~협의</li>
+          <li>알바전용관 파트타임 2건 별도</li>
+        </ul>
+      </div>
+      <a class="doctor-banner__link" href="parttime.html?type=doctor">알바전용관 계약의사 보기 →</a>
+    </section>
 
     <div class="jobs-layout">
       <aside class="filter-panel" aria-label="채용 공고 필터">
@@ -776,6 +826,7 @@
     </div>
     <nav class="foot-links" aria-label="하단 링크">
       <a href="jobs.html">채용관</a>
+      <a href="jobs.html?cat=doctor">계약의사·방문진료</a>
       <a href="parttime.html">알바전용관</a>
       <a href="transfer.html">양도양수</a>
       <a href="education.html?kind=care">요양보호사 교육원</a>

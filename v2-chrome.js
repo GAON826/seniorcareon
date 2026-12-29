@@ -4,6 +4,38 @@
  * 서브페이지에는 #quickForm(빠른 검색)이 없어 그 블록은 실행되지 않습니다.
  */
 (function () {
+  /* ===== 상단 5대 메뉴 활성 상태 =====
+     · jobs.html?cat=doctor → '계약의사·방문진료' 활성 (채용관 비활성)
+     · 그 외 jobs.html·job-detail.html → '채용관' 활성 */
+  function navKeyFromLocation() {
+    var path = "";
+    try { path = window.location.pathname.split("/").pop() || ""; } catch (e) { path = ""; }
+    var cat = null;
+    try { cat = new URLSearchParams(window.location.search).get("cat"); } catch (e) { cat = null; }
+    if (path === "" || path === "index.html") return "";
+    if (path === "jobs.html") return cat === "doctor" ? "doctor" : "jobs";
+    if (path === "job-detail.html") return "jobs";
+    if (path === "parttime.html") return "parttime";
+    if (path === "transfer.html") return "transfer";
+    if (path === "education.html") return "education";
+    return "";
+  }
+
+  function setNav(key) {
+    var links = document.querySelectorAll("#v2Header .nav a[data-nav], #v2Header .mobile-menu nav a[data-nav]");
+    for (var i = 0; i < links.length; i++) {
+      if (key && links[i].getAttribute("data-nav") === key) {
+        links[i].setAttribute("aria-current", "page");
+      } else {
+        links[i].removeAttribute("aria-current");
+      }
+    }
+  }
+  window.SCOChrome = { setNav: setNav };
+
+  var initialNavKey = navKeyFromLocation();
+  if (initialNavKey) { setNav(initialNavKey); }
+
   /* 모바일 메뉴 토글 */
   var btn = document.getElementById("menuBtn");
   var menu = document.getElementById("mobileMenu");
@@ -25,6 +57,7 @@
       var reg = encodeURIComponent(sido);
       var url = "";
       if (svc === "jobs") url = sido ? "jobs.html?region=" + reg : "jobs.html";
+      else if (svc === "doctor") url = sido ? "jobs.html?cat=doctor&region=" + reg : "jobs.html?cat=doctor";
       else if (svc === "parttime") url = sido ? "parttime.html?region=" + reg : "parttime.html";
       else if (svc === "transfer") url = sido ? "transfer.html?region=" + reg : "transfer.html";
       else if (svc === "education") url = "education.html?kind=care" + (sido ? "&region=" + reg : "");

@@ -391,6 +391,42 @@
   var jobReset = $("#jobReset");
   var jobState = { cat: "all", region: "all", q: "" };
 
+  /* 계약의사·방문진료(?cat=doctor) 전용 화면: 배너 · 제목/브레드크럼 · 상단 메뉴 활성 동기화 */
+  var doctorBanner = $("#doctorBanner");
+  var doctorGuideNote = $("#doctorGuideNote");
+  var jobsPageTitle = $(".page-head .page-title");
+  var jobsPageDesc = $(".page-head .page-desc");
+  var jobsCrumb = $(".crumb-bar [aria-current='page']");
+  var jobsDefaultDocTitle = doc.title;
+  var jobsDefaultH1 = jobsPageTitle ? jobsPageTitle.textContent : "";
+  var jobsDefaultDesc = jobsPageDesc ? jobsPageDesc.textContent : "";
+  var jobsDefaultCrumb = jobsCrumb ? jobsCrumb.textContent : "";
+  var DOCTOR_H1 = "계약의사·방문진료";
+  var DOCTOR_DESC = "계약의사(촉탁의)·방문진료 공고만 모아 보여 드립니다. 채용관 2건·알바전용관 2건의 [예시] 공고이며, 노인복지법상 계약의사(촉탁의) 지정 절차와 수급자 알선 금지 안내를 함께 확인하세요.";
+  var DOCTOR_DOC_TITLE = "계약의사·방문진료(촉탁의·방문진료) 채용 | 시니어케어온";
+
+  function syncJobsDoctorView() {
+    if (!jobCards.length) { return; }
+    var isDoctor = jobState.cat === "doctor";
+    if (doctorBanner) { doctorBanner.hidden = !isDoctor; }
+    if (doctorGuideNote) { doctorGuideNote.hidden = isDoctor; }
+    if (jobsPageTitle) { jobsPageTitle.textContent = isDoctor ? DOCTOR_H1 : jobsDefaultH1; }
+    if (jobsPageDesc) { jobsPageDesc.textContent = isDoctor ? DOCTOR_DESC : jobsDefaultDesc; }
+    if (jobsCrumb) { jobsCrumb.textContent = isDoctor ? DOCTOR_H1 : jobsDefaultCrumb; }
+    doc.title = isDoctor ? DOCTOR_DOC_TITLE : jobsDefaultDocTitle;
+    if (window.SCOChrome && window.SCOChrome.setNav) { window.SCOChrome.setNav(isDoctor ? "doctor" : "jobs"); }
+  }
+
+  function syncJobsUrl(clearAll) {
+    try {
+      var u = new URL(window.location.href);
+      if (clearAll) { u.searchParams.delete("cat"); u.searchParams.delete("region"); u.searchParams.delete("q"); }
+      else if (jobState.cat === "all") { u.searchParams.delete("cat"); }
+      else { u.searchParams.set("cat", jobState.cat); }
+      window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+
   /* 공고 카드 클릭 → 전용 상세 페이지(job-detail.html?id=…)로 이동 (모달 대신) */
   doc.addEventListener("click", function (e) {
     var t = e.target instanceof Element ? e.target : null;
@@ -428,6 +464,8 @@
       on(chip, "click", function () {
         jobState.cat = chip.getAttribute("data-cat") || "all";
         applyJobs();
+        syncJobsDoctorView();
+        syncJobsUrl(false);
       });
     });
     on(jobRegion, "change", function () {
@@ -447,6 +485,8 @@
       if (jobRegion) { jobRegion.value = "all"; }
       if (jobQuery) { jobQuery.value = ""; }
       applyJobs();
+      syncJobsDoctorView();
+      syncJobsUrl(true);
     });
 
     /* 다른 페이지(홈 검색·체크리스트·빠른 진입 카드)에서 넘겨준 조건 */
@@ -459,6 +499,7 @@
     if (jobRegion && jobState.region !== "all") { jobRegion.value = jobState.region; }
     if (jobQuery && jobState.q) { jobQuery.value = jobState.q; }
     applyJobs();
+    syncJobsDoctorView();
   }
 
   /* 홈 통합 검색 → 채용관으로 조건 전달 */

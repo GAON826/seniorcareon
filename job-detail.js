@@ -97,7 +97,9 @@
     }
 
     var secsHtml = sections.map(sectionHtml).join("");
-    var back = '<a class="btn btn--outline" href="jobs.html">← 목록으로 돌아가기</a>';
+    var isDoctor = j.cat === "doctor";
+    var listHref = isDoctor ? "jobs.html?cat=doctor" : "jobs.html";
+    var back = '<a class="btn btn--outline" href="' + listHref + '">← 목록으로 돌아가기</a>';
     var inq = inquiryButton(j, "");
     var inqBlock = inquiryButton(j, "btn--block");
 
@@ -125,7 +127,7 @@
           '<div class="jd-side-card">' +
             '<h2>' + (j.premium ? '<span aria-hidden="true">👑</span> 프리미엄 공고 문의' : "지원·문의") + "</h2>" +
             '<p class="jd-side-desc">' + (j.premium ? "유료 상단 노출 예시 공고입니다. 실제 입점 공고가 아니며, 입점·등록 문의는 버튼으로 남겨 주세요." : "이 공고는 [예시] 공고입니다. 실제 지원·문의 대상이 아닙니다.") + "</p>" +
-            '<div class="jd-side-btns">' + inqBlock + '<a class="btn btn--outline btn--block" href="jobs.html">목록으로 돌아가기</a></div>' +
+            '<div class="jd-side-btns">' + inqBlock + '<a class="btn btn--outline btn--block" href="' + listHref + '">목록으로 돌아가기</a></div>' +
           "</div>" +
           '<div class="jd-side-card jd-related">' +
             '<h2>같은 직종·지역 다른 공고</h2>' +
@@ -135,6 +137,16 @@
       "</div>";
     root.innerHTML = html;
     root.classList.add("is-ready");
+
+    /* 계약의사·방문진료 공고이면 상단 메뉴와 브레드크럼을 그 메뉴로 맞춥니다 */
+    if (isDoctor) {
+      var crumbLink = document.querySelector(".crumb-bar a[href='jobs.html']");
+      if (crumbLink) {
+        crumbLink.setAttribute("href", "jobs.html?cat=doctor");
+        crumbLink.textContent = "계약의사·방문진료";
+      }
+    }
+    if (window.SCOChrome && window.SCOChrome.setNav) { window.SCOChrome.setNav(isDoctor ? "doctor" : "jobs"); }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
