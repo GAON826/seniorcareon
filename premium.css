@@ -1,0 +1,150 @@
+/* =========================================================
+   시니어케어온 — 👑 프리미엄 채용관 (index.html · jobs.html 공용)
+   유료 상단 노출 상품 (예시) · 골드/네이비 프리미엄 톤
+   index 의 인라인 스타일(--navy 등)과 styles.css(--primary 등) 어디서든
+   동일하게 보이도록 색상을 직접 지정합니다.
+   ========================================================= */
+
+.pre-section { padding: 36px 0 10px; background: #fff; }
+
+.pre-block {
+  position: relative;
+  padding: 24px 24px 20px;
+  border: 1.5px solid #D9B65A;
+  border-radius: 16px;
+  background:
+    radial-gradient(560px 220px at 100% 0%, rgba(247, 201, 72, .16), transparent 70%),
+    linear-gradient(180deg, #142B4B 0%, #1B365D 100%);
+  color: #fff;
+  box-shadow: 0 22px 44px -26px rgba(20, 40, 70, .6);
+}
+.pre-block * { box-sizing: border-box; }
+
+.pre-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 14px 22px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.pre-head > div { min-width: 0; }
+
+.pre-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 0 0 9px; padding: 0;
+  font-size: 12.5px; font-weight: 800; letter-spacing: .02em; color: #FFD35C;
+}
+.pre-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #FFD35C; color: #142B4B; font-size: 12px; font-weight: 800;
+  letter-spacing: .01em; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+}
+.pre-ex {
+  display: inline-block; font-size: 11.5px; font-weight: 700; color: #C9D8EE;
+  border: 1px solid rgba(201, 216, 238, .45); border-radius: 4px; padding: 1px 6px; white-space: nowrap;
+}
+
+.pre-title {
+  margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 800;
+  letter-spacing: -.03em; line-height: 1.3; color: #fff;
+}
+.pre-title .pre-crown { margin-right: 4px; }
+.pre-desc { margin: 9px 0 0; font-size: 14.5px; line-height: 1.65; color: #C9D8EE; word-break: keep-all; }
+.pre-desc strong { color: #FFD35C; font-weight: 800; }
+
+.pre-inq {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 11px 18px; border: 1.5px solid #F5B700; border-radius: 10px;
+  background: #F5B700; color: #142B4B; font-family: inherit;
+  font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 10px 22px -12px rgba(245, 183, 0, .7);
+  transition: background .15s, transform .15s, border-color .15s;
+}
+.pre-inq:hover { background: #FFC92E; border-color: #FFC92E; transform: translateY(-1px); }
+.pre-inq:focus-visible { outline: 3px solid rgba(255, 211, 92, .55); outline-offset: 2px; }
+
+/* 카드 그리드 */
+.pre-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.pre-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.pre-card {
+  display: flex; flex-direction: column; min-width: 0;
+  padding: 15px 15px 13px;
+  background: #fff; color: #26374B;
+  border: 1px solid #EAD290; border-top: 4px solid #F5B700; border-radius: 12px;
+  box-shadow: 0 12px 26px -18px rgba(0, 0, 0, .5);
+  text-decoration: none;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+a.pre-card:hover { transform: translateY(-2px); border-color: #E0B93F; box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .55); }
+.pre-card__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.pre-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #1B365D; color: #FFD35C;
+  font-size: 11.5px; font-weight: 800; letter-spacing: .01em;
+  padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.pre-cat { font-size: 12px; font-weight: 700; color: #5F7085; white-space: nowrap; }
+
+.pre-name {
+  margin: 9px 0 0; font-size: 15.5px; font-weight: 800; line-height: 1.42;
+  letter-spacing: -.025em; color: #142B4B; word-break: keep-all;
+}
+.pre-org { margin: 5px 0 0; font-size: 12.5px; font-weight: 600; color: #5F7085; line-height: 1.45; }
+.pre-pay { margin: 8px 0 0; font-size: 16.5px; font-weight: 800; letter-spacing: -.025em; color: #1B365D; line-height: 1.3; }
+.pre-pay small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: #6A7A90; }
+.pre-duty { margin: 7px 0 0; font-size: 12.5px; line-height: 1.5; color: #44566C; word-break: keep-all; }
+
+.pre-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 9px 0 0; padding: 0; list-style: none; }
+.pre-tags li {
+  font-size: 11px; font-weight: 700; color: #1B365D;
+  background: #FFF4CC; border: 1px solid #F0D78A; border-radius: 4px;
+  padding: 2px 7px; white-space: nowrap; line-height: 1.5;
+}
+.pre-link {
+  margin-top: auto; padding-top: 11px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 800; color: #1B365D; text-decoration: none;
+}
+a.pre-card:hover .pre-link { text-decoration: underline; text-underline-offset: 3px; }
+
+.pre-note { margin: 12px 0 0; font-size: 12px; line-height: 1.55; color: #B8C8DF; word-break: keep-all; }
+.pre-note b { color: #FFD35C; font-weight: 700; }
+.pre-note a { color: #FFD35C; text-decoration: underline; text-underline-offset: 2px; }
+
+/* jobs.html: 목록 최상단 고정 블록 */
+.jobs-main .pre-block { margin-bottom: 16px; padding: 20px 20px 17px; }
+.jobs-main .pre-block .pre-title { font-size: clamp(20px, 2vw, 25px); }
+.jobs-main .pre-block .pre-name { font-size: 15px; }
+.jobs-main .pre-block .pre-link { display: none; }
+
+@media (max-width: 1080px) {
+  .pre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .pre-grid--2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .pre-block { padding: 18px 15px 15px; border-radius: 13px; }
+  .pre-grid { grid-template-columns: minmax(0, 1fr); }
+  .pre-inq { width: 100%; }
+  .pre-head { align-items: stretch; }
+}
+
+/* =========================================================
+   채용 공고 카드 → 전용 상세 페이지 이동 (job-detail.html)
+   ========================================================= */
+.job-card.job-row { cursor: pointer; }
+.job-more-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 3px;
+  background: #fff; cursor: pointer;
+  font-size: 14.5px; font-weight: 600; color: #33404f; line-height: 1.2;
+  text-decoration: none; white-space: nowrap;
+  transition: border-color .12s ease, color .12s ease, background .12s ease;
+}
+.job-more-link:hover { border-color: var(--primary); color: var(--primary); background: #f5f9ff; }
+.job-card.job-row:hover .job-more-link { border-color: var(--primary); color: var(--primary); }
+@media (min-width: 960px) {
+  .job-row__side .job-more-link { margin-top: auto; align-self: flex-start; }
+}
+/* index 추천 채용 카드(.job)도 카드 전체 클릭 가능 */
+.job { cursor: pointer; }

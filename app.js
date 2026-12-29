@@ -391,6 +391,18 @@
   var jobReset = $("#jobReset");
   var jobState = { cat: "all", region: "all", q: "" };
 
+  /* 공고 카드 클릭 → 전용 상세 페이지(job-detail.html?id=…)로 이동 (모달 대신) */
+  doc.addEventListener("click", function (e) {
+    var t = e.target instanceof Element ? e.target : null;
+    if (!t) { return; }
+    if (t.closest("a, button, summary, input, select, label")) { return; }
+    var card = t.closest("#jobGrid .job-card");
+    if (!card) { return; }
+    var id = card.getAttribute("data-id");
+    if (!id) { return; }
+    window.location.href = "job-detail.html?id=" + encodeURIComponent(id);
+  });
+
   function applyJobs() {
     var q = (jobState.q || "").trim().toLowerCase();
     var shown = 0;

@@ -30,6 +30,9 @@
 <link rel="icon" href="logo-s.png" type="image/png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="education.css">
 <link rel="stylesheet" href="v2-chrome.css">
@@ -196,15 +199,33 @@
       </div>
     </div>
 
-    <p class="result-line result-line--top"><strong id="eduCount">-</strong>곳 <span id="eduScope">불러오는 중…</span></p>
+    <div class="edu-split">
+      <div class="edu-results">
+        <div class="edu-resbar">
+          <p class="result-line result-line--top"><strong id="eduCount">-</strong>곳 <span id="eduScope">불러오는 중…</span></p>
+          <button type="button" class="edu-near" id="eduNear" aria-pressed="false"><span aria-hidden="true">📍</span> 내 주변(가까운 순)</button>
+        </div>
+        <p class="edu-geo-msg" id="eduGeoMsg" role="status" hidden></p>
 
-    <div class="edu-grid" id="eduGrid" aria-live="polite"></div>
+        <div class="edu-grid" id="eduGrid" aria-live="polite"></div>
 
-    <nav class="fac-pager" id="eduPager" aria-label="결과 페이지"></nav>
+        <nav class="fac-pager" id="eduPager" aria-label="결과 페이지"></nav>
 
-    <div class="empty-state" id="eduEmpty" hidden>
-      <strong>조건에 맞는 교육원이 없습니다.</strong>
-      과정 구분을 바꾸거나 지역·검색어를 줄여 보세요. 필터 초기화를 누르면 전체 교육원을 볼 수 있습니다.
+        <div class="empty-state" id="eduEmpty" hidden>
+          <strong>조건에 맞는 교육원이 없습니다.</strong>
+          과정 구분을 바꾸거나 지역·검색어를 줄여 보세요. 필터 초기화를 누르면 전체 교육원을 볼 수 있습니다.
+        </div>
+      </div>
+
+      <aside class="edu-mapcol" aria-label="교육원 위치 지도">
+        <div class="edu-mapbar">
+          <strong class="edu-mapbar__title"><span aria-hidden="true">🗺️</span> 지도에서 보기</strong>
+          <span class="edu-mapbar__hint">지도에 표시 <b id="eduMapCount">0</b>곳</span>
+        </div>
+        <div class="edu-map" id="eduMap" role="application" aria-label="요양보호사 교육원 위치 지도"></div>
+        <p class="edu-mapfallback" id="eduMapFallback" hidden>지도를 불러오지 못했습니다. 목록은 그대로 이용할 수 있습니다.</p>
+        <p class="edu-mapnote">지도 위치는 공공데이터 주소를 기준으로 한 위치이며 건물(번지)·도로명·동·시군구 순으로 정밀도가 달라집니다. 방문 전 기관에 확인하세요. 지도 데이터 © OpenStreetMap contributors</p>
+      </aside>
     </div>
 
     <div class="edu-cta">
@@ -499,6 +520,8 @@
 
 <script src="v2-chrome.js"></script>
 <script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="education.js"></script>
 </body>
 </html>
