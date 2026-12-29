@@ -20,7 +20,7 @@
 
   function badgesHtml(j) {
     var h = '<span class="jd-cat">' + esc(j.catLabel) + "</span>";
-    if (j.premium) { h += '<span class="jd-prem"><span aria-hidden="true">👑</span> 프리미엄</span>'; }
+    if (j.premium) { h += '<span class="jd-prem"><img src="premium-medal.png" alt="" class="prem-medal-icon prem-medal-icon--sm" width="10" height="16"> 프리미엄</span>'; }
     else if (j.badge) { h += '<span class="jd-status jd-status--' + esc(j.badge.type) + '">' + esc(j.badge.text) + "</span>"; }
     h += '<span class="jd-example">[예시] 공고</span>';
     return h;
@@ -48,7 +48,7 @@
     var h = "";
     list.forEach(function (x) {
       h += '<li><a href="job-detail.html?id=' + encodeURIComponent(x.id) + '">' +
-        '<span class="jd-r-top">' + (x.premium ? '<span class="jd-r-prem"><span aria-hidden="true">👑</span> 프리미엄</span>' : "") +
+        '<span class="jd-r-top">' + (x.premium ? '<span class="jd-r-prem"><img src="premium-medal.png" alt="" class="prem-medal-icon prem-medal-icon--sm" width="10" height="16"> 프리미엄</span>' : "") +
         '<span class="jd-r-cat">' + esc(x.catLabel) + "</span></span>" +
         '<strong class="jd-r-title">' + esc(x.title) + "</strong>" +
         '<span class="jd-r-org">' + esc(x.org) + " · " + esc(x.region) + "</span>" +
@@ -125,7 +125,7 @@
         "</div>" +
         '<aside class="jd-side">' +
           '<div class="jd-side-card">' +
-            '<h2>' + (j.premium ? '<span aria-hidden="true">👑</span> 프리미엄 공고 문의' : "지원·문의") + "</h2>" +
+            '<h2>' + (j.premium ? '<img src="premium-medal.png" alt="" class="prem-medal-icon prem-medal-icon--side" width="11" height="18"> 프리미엄 공고 문의' : "지원·문의") + "</h2>" +
             '<p class="jd-side-desc">' + (j.premium ? "유료 상단 노출 예시 공고입니다. 실제 입점 공고가 아니며, 입점·등록 문의는 버튼으로 남겨 주세요." : "이 공고는 [예시] 공고입니다. 실제 지원·문의 대상이 아닙니다.") + "</p>" +
             '<div class="jd-side-btns">' + inqBlock + '<a class="btn btn--outline btn--block" href="' + listHref + '">목록으로 돌아가기</a></div>' +
           "</div>" +

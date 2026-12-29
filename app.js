@@ -400,6 +400,7 @@
   var jobsDefaultDocTitle = doc.title;
   var jobsDefaultH1 = jobsPageTitle ? jobsPageTitle.textContent : "";
   var jobsDefaultDesc = jobsPageDesc ? jobsPageDesc.textContent : "";
+  var jobsDefaultDescHtml = jobsPageDesc ? jobsPageDesc.innerHTML : "";
   var jobsDefaultCrumb = jobsCrumb ? jobsCrumb.textContent : "";
   var DOCTOR_H1 = "계약의사·방문진료";
   var DOCTOR_DESC = "계약의사(촉탁의)·방문진료 공고만 모아 보여 드립니다. 채용관 2건·알바전용관 2건의 [예시] 공고이며, 노인복지법상 계약의사(촉탁의) 지정 절차와 수급자 알선 금지 안내를 함께 확인하세요.";
@@ -411,7 +412,10 @@
     if (doctorBanner) { doctorBanner.hidden = !isDoctor; }
     if (doctorGuideNote) { doctorGuideNote.hidden = isDoctor; }
     if (jobsPageTitle) { jobsPageTitle.textContent = isDoctor ? DOCTOR_H1 : jobsDefaultH1; }
-    if (jobsPageDesc) { jobsPageDesc.textContent = isDoctor ? DOCTOR_DESC : jobsDefaultDesc; }
+    if (jobsPageDesc) {
+      if (isDoctor) { jobsPageDesc.textContent = DOCTOR_DESC; }
+      else if (jobsPageDesc.innerHTML !== jobsDefaultDescHtml) { jobsPageDesc.innerHTML = jobsDefaultDescHtml; }
+    }
     if (jobsCrumb) { jobsCrumb.textContent = isDoctor ? DOCTOR_H1 : jobsDefaultCrumb; }
     doc.title = isDoctor ? DOCTOR_DOC_TITLE : jobsDefaultDocTitle;
     if (window.SCOChrome && window.SCOChrome.setNav) { window.SCOChrome.setNav(isDoctor ? "doctor" : "jobs"); }

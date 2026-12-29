@@ -1,5 +1,5 @@
 /* =========================================================
-   시니어케어온 — 👑 프리미엄 채용관 (index.html · jobs.html 공용)
+   시니어케어온 — 프리미엄 채용관 (index.html · jobs.html 공용)
    유료 상단 노출 상품 (예시) · 골드/네이비 프리미엄 톤
    index 의 인라인 스타일(--navy 등)과 styles.css(--primary 등) 어디서든
    동일하게 보이도록 색상을 직접 지정합니다.
@@ -45,8 +45,19 @@
   margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 800;
   letter-spacing: -.03em; line-height: 1.3; color: #fff;
 }
-.pre-title .pre-crown { margin-right: 4px; }
 .pre-desc { margin: 9px 0 0; font-size: 14.5px; line-height: 1.65; color: #C9D8EE; word-break: keep-all; }
+
+/* 3D 메달 아이콘 (premium-medal.png · 102×160 RGBA · 투명 PNG) */
+.prem-medal-icon {
+  display: inline-block; width: auto; height: 16px;
+  vertical-align: middle; flex: none; max-width: none;
+  object-fit: contain; -webkit-user-drag: none; user-select: none;
+}
+.prem-medal-icon--title { height: 30px; margin-right: 6px; vertical-align: -5px; }
+.prem-medal-icon--pill { height: 16px; }
+.prem-medal-icon--sm { height: 16px; }
+.prem-medal-icon--inline { height: 16px; margin: 0 2px 0 1px; vertical-align: -3px; }
+.prem-medal-icon--side { height: 18px; margin: -1px 5px 0 0; vertical-align: -3px; }
 .pre-desc strong { color: #FFD35C; font-weight: 800; }
 
 .pre-inq {
