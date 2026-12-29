@@ -39,7 +39,8 @@
   var rows = [];
   var ready = false;
   var loadToken = 0;
-  var state = { kind: "all", sido: "all", sigungu: "all", q: "", page: 1 };
+  var DEFAULT_KIND = "care"; /* 기본 화면: 요양보호사 교육원 1,443곳 (v2 4대 메뉴와 동일) */
+  var state = { kind: DEFAULT_KIND, sido: "all", sigungu: "all", q: "", page: 1 };
 
   function param(name) {
     try { return new URLSearchParams(window.location.search).get(name); } catch (e) { return null; }
@@ -325,7 +326,7 @@
   });
 
   on(elReset, "click", function () {
-    state = { kind: "all", sido: "all", sigungu: "all", q: "", page: 1 };
+    state = { kind: DEFAULT_KIND, sido: "all", sigungu: "all", q: "", page: 1 };
     if (elSido) { elSido.value = "all"; }
     if (elQuery) { elQuery.value = ""; }
     fillSigunguSelect();

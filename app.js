@@ -35,6 +35,7 @@
       { key: "visit", label: "방문요양(재가 요양보호사)" },
       { key: "rehab", label: "방문재활(물리·작업치료사)" },
       { key: "nurse", label: "방문간호(간호사·조무사)" },
+      { key: "welfare", label: "복지용구" },
       { key: "doctor", label: "계약의사(촉탁의)·방문진료" },
       { key: "care", label: "요양보호사" },
       { key: "cook", label: "조리원·영양사" },
